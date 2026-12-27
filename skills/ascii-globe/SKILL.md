@@ -1,28 +1,29 @@
 ---
 name: ascii-globe
-description: "ASCII 字符画地球（AsciiUI 的 Network globe）：网页端用 script 标签 + <ascii-piece name=\"globe\"> 嵌一段 hero（零构建），终端里用 ascii-globe CLI 交互旋转或 --frame 出单帧 24 位真彩 ANSI。用户要字符画地球、终端里的字符动画地球，或提到 ascii-globe / asciiui globe 时使用。"
+description: "ASCII 字符画动画（AsciiUI 的 9 个官方 animation 移植 + 网页 script 标签）：网页端用 <script src=\"https://asciiui.site/v1/asciiui.js\"> + <ascii-piece name=\"…\"> 嵌一段（零构建）；终端里用 ascii-globe CLI——通用 stage（classic/detailed/blocks/braille/sparse 字符风格、palette、preset、24 位真彩 ANSI）+ 9 个 piece（globe、starfield、matrix-rain、pulse-wave、torus-knot、terrain-wave、aurora-ribbon、solar-eclipse、orbit-loader），可鼠标交互或 frame 出单帧。用户要字符画地球/星空/矩阵雨/音频波/环面结/地形/极光/日食/加载环，要在终端里跑字符动画、换看起来相同的网页 hero，或提到 ascii-globe / asciiui 时使用。"
 ---
 
 # ascii-globe
 
-AsciiUI 的 Network globe（经纬网球体 + 大圆弧 + 城市脉冲），两条落地路线：
+AsciiUI 的动画，两条落地路线：
 
-- 网页：`<script type="module" src="https://asciiui.site/v1/asciiui.js">` + `<ascii-piece name="globe">`，无构建、无依赖。
-- 终端：`ascii-globe` CLI（Node 18+，零依赖），同一套球面数学，24 位真彩 ANSI。
+- 网页：`<script type="module" src="https://asciiui.site/v1/asciiui.js">` + `<ascii-piece name="globe">`，无构建、无依赖。AsciiUI 官方 100+ 个 animation 都是这个标签，换 `name` 即可。
+- 终端：`ascii-globe` CLI（Node 18+，零依赖）——一个通用 stage（field → 字符/颜色）+ 9 个移植的 piece（每个都是官方 piece 的 field 函数 1:1 移植），24 位真彩 ANSI。
 
-仓库：https://github.com/exposir/ascii-globe　在线版：https://exposir.github.io/ascii-globe/　上游 piece：https://asciiui.site/animations/globe
+仓库：https://github.com/exposir/ascii-globe　在线版：https://exposir.github.io/ascii-globe/
+上游：https://asciiui.site　（每个 piece 的文档：`https://asciiui.site/animations/<slug>`）
 
 ## 选路线
 
 | 用户要的 | 走 |
 | --- | --- |
 | 网页 hero / 背景动画 | A. 网页 |
-| 终端里跑、出单帧、管道 / 截图 | B. 终端 |
+| 终端里跑、出单帧、管道 / 截图、换字符风格 / 配色 / preset | B. 终端 |
 | 先看一眼 | https://exposir.github.io/ascii-globe/ |
 
 ## A. 网页 — script 标签（零依赖）
 
-把这块给用户就是完整集成：
+把这块给用户就是完整集成（以 globe 为例，`name` 换成上面 9 个 slug 里的任意一个都行）：
 
 ```html
 <style>
@@ -40,9 +41,9 @@ AsciiUI 的 Network globe（经纬网球体 + 大圆弧 + 城市脉冲），两�
 - canvas 在 `<ascii-piece>` 的 shadowRoot 里，取它：`document.querySelector('ascii-piece').shadowRoot.querySelector('canvas')`。
 - 默认 16/9、宽度占满父容器；加 `fill` 让 host 高度 100%（父容器要定高）；加 `transparent` 去黑底；`paused` 直接停在静帧。
 - 形状和颜色走 `props` JSON（驼峰）；`preset / palette / color / speed / cols / glow / paused / transparent / fill` 可写成属性。
-- 自带：鼠标拖拽旋转；离屏 / 隐藏标签页暂停；`prefers-reduced-motion` 下停在 t=2.4 的静帧并给 Play 按钮；右下角 Pause 按钮。
+- 自带：鼠标拖拽；离屏 / 隐藏标签页暂停；`prefers-reduced-motion` 下停在 posterT 的静帧并给 Play 按钮；右下角 Pause 按钮。
 
-`props` 里的字段（默认值）：
+`globe` 的 `props`（默认值）：
 
 | prop | 默认 | 说明 |
 | --- | --- | --- |
@@ -56,37 +57,95 @@ AsciiUI 的 Network globe（经纬网球体 + 大圆弧 + 城市脉冲），两�
 | arcColor | `#FFD3A1` | 弧线颜色 |
 | placeColor | `#FFFFFF` | 城市点颜色 |
 
-`preset` 可选：`signal`（默认，classic 字符 + source 配色 + outlines 0.45 / glow 0.35 / vignette 0.3）、`mono`、`oldMonitor`、`amber`、`digitalRain`、`printedPage`、`halftone`、`trueColour`、`brickMosaic`、`specimen`。
+`preset` 可选：`signal`（默认）、`mono`、`oldMonitor`、`amber`、`digitalRain`、`printedPage`、`halftone`、`trueColour`、`brickMosaic`、`specimen`。
 
 想要现成的整页 hero（标题 + 暗色遮罩 + 居中球 + Pause）而不是片段：`ascii-globe web <目录>` 会把 `index.html` 和 `favicon.svg` 拷过去。
 
 ## B. 终端 — ascii-globe CLI（Node 18+，零依赖）
 
 ```sh
-npx -y github:exposir/ascii-globe                  # 交互：拖拽旋转（带惯性）、悬停倾斜、space 暂停、q 退出
-npx -y github:exposir/ascii-globe frame --cols 120 # 单帧 ANSI → stdout
+npx -y github:exposir/ascii-globe list                        # 列出 9 个 piece 及默认 preset / style / 鼠标行为
+npx -y github:exposir/ascii-globe                             # 交互播 globe（等同 play globe）
+npx -y github:exposir/ascii-globe play torus-knot             # 交互播任意 piece
+npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 # 单帧 ANSI → stdout
 # 已 clone：node terminal/globe.mjs ...（参数相同）
 ```
 
-- 真彩 ANSI（`\x1b[38;2;r;g;b m`）；差量刷新只重绘变化的格子；alt-screen、隐藏光标、开鼠标上报，退出恢复。
-- `frame` 默认 `--t 2.4`（等于网页 posterT）、`--cols` 默认 120、`--rows` 默认按 16:9 推。
-- 参数默认值对齐网页版：`--spin 12 --tilt 20 --focus 0.5 --lines '#A8A399' --arc-color '#F6C21C' --place-color '#FFFFFF' --outlines 0.45 --vignette 0.3 --fps 30 --cols <终端宽> --aspect 0.5 --still`
-- 终端版搬的是同一套数学：投影/姿态、逐格 15° 经纬网、抬离球面的弧线 + 脉冲、城市点与扩散环、` .:-=+*#%@` 坡度、Sobel 描边、暗角、边缘星点。只少了 canvas 的 glow 光晕。
-- `--still` = 网页的 reduced-motion 静帧（`space` 开始转）。
+交互键位：鼠标拖拽 / 悬停按 piece 走（转球、转环面结、引导星空、推波浪、抬地形、吹极光、挪日食耀斑）；`n` / `p` 下一个 / 上一个 piece；`space` 暂停；`q` 退出。alt-screen、隐藏光标、鼠标上报退出时恢复；resize 重绘；每帧只发变化的格子。
+
+### 九个 piece
+
+| slug | 默认 preset / style | 是什么 | 鼠标 |
+| --- | --- | --- | --- |
+| `globe` | signal / classic | 经纬网球体 + 大圆弧脉冲 + 8 城市（默认值对齐网页 hero：spin 12 / focus 0.5 / `#A8A399` / `#F6C21C`） | 拖拽旋转 |
+| `starfield` | signal / classic | 从灭点涌出的星，近处拉出拖尾，点点尘埃 | 移动改灭点 |
+| `matrix-rain` | digitalRain / sparse | 两深度的下坠字符列，亮头 + 渐隐尾，淡淡点阵 | — |
+| `pulse-wave` | signal / braille | 多带谐波 / 频谱柱 / 单条 ribbon（`mode`: harmonic / spectrum / ribbon） | 移动倾斜，点击打一个脉冲 |
+| `torus-knot` | trueColour / braille | 实时光线步进 3D 环面结，高光 + 发光边缘 | 拖拽旋转（带惯性） |
+| `terrain-wave` | trueColour / braille | 透视地形山脊 + 等高线（噪声雕刻） | 移动抬起局部隆起 |
+| `aurora-ribbon` | trueColour / braille | 域扭曲的极光帘幕，三色渐变 | 移动吹一阵风 |
+| `solar-eclipse` | trueColour / braille | 日全食：放射日冕、钻石环耀斑、星点 | 移动挪动耀斑位置 |
+| `orbit-loader` | signal / classic | 倾斜的 3D 圆环进度条（`--props '{"progress":0.4}'` 固定进度；状态栏显示百分比） | — |
+
+### 外观参数（任意 piece 都能叠）
+
+- `--preset <name>`：`signal` `mono` `oldMonitor` `amber` `digitalRain` `halftone` `trueColour` `brickMosaic` `specimen`（网页的 `printedPage` 是纸上黑字，终端里没有）
+- `--style <name|ramp>`：`classic`（` .:-=+*#%@`）`detailed`（70 字符）`blocks`（` ░▒▓█`）`braille`（2×4 点阵）`sparse`（矩阵雨）`phosphor` `dots` `dither` `tiles` `bricks`，或任意自定义 ramp：`--style " .oO@"`
+- `--palette <name|hexes>`：`source` `mono` `amber` `phosphor` `ice` `bloom`，或自己的色标 `"#3B6CFF,#9EE7FF"`（从低光到高光）
+- `--colour '#ffcc00'`（别名 `--color`）：所有亮格统一颜色
+- `--outlines <0..1>`：Sobel 描边（只对 ramp / sparse 生效）；`--vignette <0..1>`：四角压暗
+- 默认值规则和网页一致：preset 给 style / palette / outlines / vignette，显式 flag 最优先；piece 自己的 `style`（pulse-wave / torus-knot / terrain-wave / aurora-ribbon / solar-eclipse 默认是 braille）只在 preset 仍是该 piece 的默认 preset 时生效，换成别的 preset 就按 preset 的 style 走。
+
+例：`ascii-globe torus-knot --style detailed --palette ice`、`ascii-globe globe --preset amber`、`ascii-globe solar-eclipse --preset mono --style blocks`。
+
+### piece 参数 — `--props '<json>'`
+
+键名同网页 piece 的 camelCase；没给的用默认值。`globe` 的参数也仍可写成顶层 flag（`--spin 30 --tilt 20 --focus 0.4 --lines '#A8A399' --arc-color '#F6C21C' --place-color '#FFFFFF'`）。
+
+- starfield：`density 1` `streaks true` `steer 0.35` `ink "#E8F0FF"`
+- matrix-rain：`density 0.85` `length 1` `mesh true` `ink "#7CFFB2"`
+- pulse-wave：`mode "harmonic"` `bands 12` `amplitude 0.85` `baseColor "#4870FF"` `peakColor "#F4F1EA"`
+- torus-knot：`twists 3` `thickness 0.24` `spin 22` `shine 0.9` `ink "#6384FF"` `rimColor "#F4F1EA"`
+- terrain-wave：`elevation 1.15` `contours 9` `horizon 0.38` `ridgeColor "#4E6E8E"` `contourColor "#E8E5DE"`
+- aurora-ribbon：`curtains 4` `folds 1.1` `colorA "#3A5BFF"` `colorB "#E85D9A"` `colorC "#FFE2A8"`
+- solar-eclipse：`corona 1.05` `flares 1.1` `coreColor "#FFF2D6"` `coronaColor "#FF6A3D"`
+- orbit-loader：`duration 3.2` `loop true` `progress`（0–1）`tilt 62` `ink "#F2EEE6"` `track "#4A4A52"`
+
+### 单帧 / 截图 / 管道
+
+- `ascii-globe frame [piece] [options]`（或交互参数里的 `--frame`；stdout 非 TTY 时也会自动出单帧）
+- `--t <sec>`：帧时间，默认取该 piece 的 posterT（globe 2.4 / pulse-wave 1.6 / torus-knot 1.8 / terrain-wave 2 / aurora-ribbon 2.2 / solar-eclipse 1.9 / orbit-loader 2.1 / starfield 2.4 / matrix-rain 3.2）
+- `--warmup <sec>`：出帧前先用 1/30 秒步长预演这么久，带内部状态的 piece（极光耀斑、波浪 hover、地形按压）才自然
+- `--cols <n>` `--rows <n>`（默认 `$COLUMNS` 或 120，rows 按 16:9 推）、`--aspect <n>`（0.5）、`--still`（静帧，等同 reduced motion）
+- 交互：`--fps <n>`（默认 30）
+
+### 和网页版的差别（如实说）
+
+- 只搬了 field 数学 + core.ts 里终端能做的部分（ramp、sparse 阈值与尘埃、braille 2×4 子采样阈值、Sobel 描边、暗角、palette / depth 配色）。**没有** canvas 后处理：glow、chroma、scanlines、curve、grain 都没有，所以终端更“脆”，没有光晕。
+- 网页上浮在 canvas 上的 DOM（globe 的城市名、orbit-loader 的百分比大字）没有；orbit-loader 的百分比改显示在最后一行状态栏。
+- `dots / dither / tiles / bricks` 是像素形状，终端里退化为最接近的字符 ramp（所以 `halftone`、`brickMosaic` 是近似）。
+- 一个 stage 只有一种 style（AsciiUI 可以多层叠加）。
+- braille 字符需要终端字体含 U+2800–28FF；没有就换 `--style classic`。
+
+### 写自己的 piece
+
+`terminal/pieces/<slug>.mjs` 导出 `{ slug, name, preset, style?, posterT, props, create() }`，`create()` 返回 `field(ctx, props)`：每格填 `lum`(0–1)、`r/g/b`(0–255)，可选 `alpha` / `layer` / `depth`。在 `terminal/pieces/index.mjs` 里加一行 import，`ascii-globe play <slug>` 就能用，`--style / --preset / --palette / --colour` 全部免费继承。
+
+`ctx` 上还有 AsciiUI core 的工具：`hash` `rand` `clamp` `mix` `smoothstep` `ease` `fbm` `noise2` `noise3` `hsl` `v3` `sdSphere` `sdBox` `sdTorus` `sdCapsule` `opSmoothUnion` `raymarch` `normal`；braille 下 `ctx.cols/rows` 是格子数的 2×/4×。可参考 `terminal/pieces/torus-knot.mjs`（最短的 3D piece）。
 
 ## CLI 子命令
 
 ```sh
-ascii-globe                       # 交互（默认）
-ascii-globe frame [options]       # 单帧 ANSI 到 stdout（等同 --frame）
-ascii-globe web [dir]             # 拷贝网页 hero：index.html + favicon.svg 到 dir（默认 .；已存在则跳过）
-ascii-globe skill                 # 打印本 skill 的路径
-ascii-globe skill install [dir]   # 把本 skill 拷进 dir（默认 ~/.claude/skills）
-ascii-globe --version
-ascii-globe --help
+ascii-globe [play] [piece] [options]   # 交互（默认；piece 缺省 globe；`ascii-globe starfield` 等同 play starfield）
+ascii-globe frame [piece] [options]    # 单帧 ANSI 到 stdout
+ascii-globe list                       # 目录：9 个 piece + 默认 preset / style / 鼠标 / 一句话
+ascii-globe web [dir]                  # 拷贝网页 hero：index.html + favicon.svg 到 dir（默认 .；已存在则跳过）
+ascii-globe skill                      # 打印本 skill 的路径
+ascii-globe skill install [dir]        # 把本 skill 拷进 dir（默认 ~/.claude/skills）
+ascii-globe --version / --help
 ```
 
 ## 验收
 
-- 终端：`ascii-globe frame --cols 80 | head -3` 能看到 `\x1b[38;2;`，去掉转义后每行正好 80 个可见字符。
+- 终端：`ascii-globe list` 列 9 行；`ascii-globe frame torus-knot --cols 80 | head -3` 能看到 `\x1b[38;2;`，去掉 ANSI 后每行正好 80 个可见字符；`ascii-globe frame globe --preset amber --style blocks --palette ice` 能看出风格和配色都变了。
 - 网页：浏览器打开后 `document.querySelector('ascii-piece').shadowRoot.querySelector('canvas')` 存在、尺寸接近 16:9，控制台没有报错；右下角有 Pause 按钮。

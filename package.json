@@ -1,7 +1,7 @@
 {
   "name": "ascii-globe",
-  "version": "0.1.0",
-  "description": "AsciiUI's Network globe — script-tag web hero and a zero-dependency terminal renderer (24-bit ANSI)",
+  "version": "0.2.0",
+  "description": "AsciiUI in the terminal — a zero-dependency stage and nine ported pieces (globe, starfield, torus knot, terrain, aurora…) in 24-bit ANSI, plus the script-tag web hero",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -19,11 +19,17 @@
   "engines": {
     "node": ">=18"
   },
+  "scripts": {
+    "start": "node terminal/globe.mjs",
+    "list": "node terminal/globe.mjs list"
+  },
   "keywords": [
     "ascii-art",
     "terminal",
     "ansi",
     "asciiui",
+    "braille",
+    "raymarching",
     "web-components",
     "globe"
   ],
