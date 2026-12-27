@@ -1,0 +1,35 @@
+{
+  "name": "ascii-globe",
+  "version": "0.1.0",
+  "description": "AsciiUI's Network globe — script-tag web hero and a zero-dependency terminal renderer (24-bit ANSI)",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ascii-globe": "terminal/globe.mjs"
+  },
+  "files": [
+    "index.html",
+    "favicon.svg",
+    "terminal",
+    "skills",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ascii-art",
+    "terminal",
+    "ansi",
+    "asciiui",
+    "web-components",
+    "globe"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/exposir/ascii-globe.git"
+  },
+  "homepage": "https://exposir.github.io/ascii-globe/"
+}

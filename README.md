@@ -3,11 +3,29 @@
 AsciiUI's **Network globe** in two forms — the same sphere, 15° graticule, great-circle arcs and eight cities, drawn with a ten-step character ramp:
 
 - **Web** (`index.html`) — the script-tag version: one HTML file, no build step, no framework, no dependencies.
-- **Terminal** (`terminal/globe.mjs`) — the same field maths ported to Node, drawn into your terminal with 24-bit ANSI colour. Zero dependencies.
+- **Terminal** (`terminal/globe.mjs`) — the same field maths ported to Node, drawn into your terminal with 24-bit ANSI colour. Zero dependencies. Also installs as the `ascii-globe` CLI.
 
 ![web preview](docs/preview-web.png)
 
 ![terminal preview](docs/preview-terminal.png)
+
+Or open the live web version: <https://exposir.github.io/ascii-globe/>
+
+## CLI
+
+```sh
+npx -y github:exposir/ascii-globe            # interactive globe
+npm i -g github:exposir/ascii-globe          # then just: ascii-globe
+```
+
+| command | what it does |
+| --- | --- |
+| `ascii-globe [options]` | interactive globe in the terminal |
+| `ascii-globe frame [options]` | print one ANSI frame and exit (same as `--frame`) |
+| `ascii-globe web [dir]` | copy the web hero — `index.html` + `favicon.svg` — into `dir` (default `.`, skips files that exist) |
+| `ascii-globe skill` | print the path of the bundled agent skill |
+| `ascii-globe skill install [dir]` | copy the skill into `dir` (default `~/.claude/skills`) |
+| `ascii-globe --help`, `--version` | |
 
 ## Web
 
@@ -24,9 +42,9 @@ Everything else — the canvas renderer, drag to spin, the Pause button, the `pr
 ## Terminal
 
 ```sh
-node terminal/globe.mjs            # interactive
-node terminal/globe.mjs --help
-node terminal/globe.mjs --frame    # print one ANSI frame and exit
+ascii-globe                        # interactive (or: node terminal/globe.mjs)
+ascii-globe --help
+ascii-globe frame --cols 120       # print one ANSI frame and exit (or: node terminal/globe.mjs --frame)
 ```
 
 Node 18+, no packages.
@@ -57,13 +75,24 @@ What is the same as the web piece: the sphere projection and pose (spin, tilt, d
 
 What is not: the canvas glow pass (a pixel blur composited with `lighter`). A terminal cell has no sub-cell blur, so the terminal version is the crisper of the two.
 
+## Agent skill
+
+`skills/ascii-globe/SKILL.md` is a ready-made agent skill (Claude Code, Codex, and anything that reads `name` + `description` front-matter): when to take the web route, the exact script-tag snippet and props table, the CLI flags, and how to check the result.
+
+```sh
+ascii-globe skill install                     # → ~/.claude/skills/ascii-globe
+ascii-globe skill install ~/.codex/skills     # or wherever your agent looks for skills
+```
+
 ## Layout
 
 ```
 index.html            web hero
 favicon.svg
-terminal/globe.mjs    terminal renderer
+terminal/globe.mjs    terminal renderer + ascii-globe CLI
+skills/ascii-globe/   agent skill (SKILL.md)
 docs/                 screenshots used above
+package.json          bin: ascii-globe
 ```
 
 ## Credits

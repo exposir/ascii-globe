@@ -4,9 +4,19 @@
 // the same sphere, graticule, arcs, places and 10-step character ramp, drawn with 24-bit ANSI colour.
 // No dependencies. Node 18+.
 //
-//   node terminal/globe.mjs              drag to spin · space pause · q quit
-//   node terminal/globe.mjs --frame      print one frame and exit
-//   node terminal/globe.mjs --help       options
+//   ascii-globe                 drag to spin · space pause · q quit
+//   ascii-globe frame           print one frame and exit
+//   ascii-globe web [dir]       copy the web hero (index.html + favicon.svg) into dir
+//   ascii-globe skill           print / install the bundled agent skill
+//   ascii-globe --help
+
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+let VERSION = "0.1.0";
+try { VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || VERSION; } catch {}
 
 const D = Math.PI / 180;
 
@@ -236,10 +246,16 @@ function plainFrame(st) {
 
 // ── options ──────────────────────────────────────────────────────────────────
 
-const HELP = `ascii-globe — AsciiUI "Network globe" in the terminal
+const HELP = `ascii-globe ${VERSION} — AsciiUI "Network globe" in the terminal
 
 Usage
-  node terminal/globe.mjs [options]
+  ascii-globe [options]              interactive globe (default)
+  ascii-globe frame [options]        print one ANSI frame and exit
+  ascii-globe web [dir]              copy the web hero (index.html + favicon.svg) into dir (default .)
+  ascii-globe skill                  print the path of the bundled agent skill
+  ascii-globe skill install [dir]    copy the skill into dir (default ~/.claude/skills)
+  ascii-globe --version
+  ascii-globe --help
 
 Options
   --spin <deg/s>        degrees a second (default 12)
@@ -254,10 +270,9 @@ Options
   --cols <n>            stage width in cells (default: terminal width)
   --aspect <n>          cell width / cell height (default 0.5)
   --still               poster frame only, like prefers-reduced-motion (space starts it)
-  --frame               print one frame as ANSI and exit
-  --t <sec>             time of the --frame frame (default 2.4)
-  --rows <n>            rows for --frame (default: 16:9 of the stage)
-  --help
+  --frame               print one frame as ANSI and exit (same as the frame command)
+  --t <sec>             time of the frame (default 2.4)
+  --rows <n>            rows for a frame (default: 16:9 of the stage)
 
 Keys
   drag with the mouse   spin, with inertia (hover leans the pole)
@@ -271,7 +286,7 @@ function parseArgs(argv) {
     lines: "#A8A399", arcColor: "#F6C21C", placeColor: "#FFFFFF",
     outlines: 0.45, vignette: 0.3,
     fps: 30, cols: 0, rows: 0, aspect: 0.5, t: 2.4,
-    still: false, frame: false, help: false,
+    still: false, frame: false, help: false, version: false,
   };
   const num = (k, v) => { const n = Number(v); if (!Number.isFinite(n)) fail(`--${k} needs a number`); return n; };
   const fail = (msg) => { console.error(`globe: ${msg}`); process.exit(2); };
@@ -297,6 +312,7 @@ function parseArgs(argv) {
       case "--t": opt.t = num("t", val()); break;
       case "--still": opt.still = true; break;
       case "--frame": opt.frame = true; break;
+      case "-v": case "--version": opt.version = true; break;
       case "-h": case "--help": opt.help = true; break;
       default: fail(`unknown option ${a} (try --help)`);
     }
@@ -304,11 +320,52 @@ function parseArgs(argv) {
   return opt;
 }
 
+// ── companion commands ───────────────────────────────────────────────────────
+
+const pkgRoot = () => fileURLToPath(new URL("..", import.meta.url));
+
+/** ascii-globe web [dir] — copy the script-tag hero into a project. */
+function cmdWeb(args) {
+  const dir = resolve(args.find((a) => !a.startsWith("-")) || ".");
+  const root = pkgRoot();
+  mkdirSync(dir, { recursive: true });
+  for (const f of ["index.html", "favicon.svg"]) {
+    const dest = join(dir, f);
+    if (existsSync(dest)) { console.error(`ascii-globe: ${dest} exists, skipped`); continue; }
+    copyFileSync(join(root, f), dest);
+    console.log(`wrote ${dest}`);
+  }
+  console.log("serve: python3 -m http.server 8000   (or just open index.html)");
+}
+
+/** ascii-globe skill [install] [dir] — locate or install the bundled agent skill. */
+function cmdSkill(args) {
+  const src = join(pkgRoot(), "skills", "ascii-globe");
+  if (args[0] !== "install") {
+    console.log(join(src, "SKILL.md"));
+    console.log("install it with:  ascii-globe skill install [dir]   (default ~/.claude/skills)");
+    return;
+  }
+  const base = resolve(args[1] || join(homedir(), ".claude", "skills"));
+  const dest = join(base, "ascii-globe");
+  mkdirSync(base, { recursive: true });
+  cpSync(src, dest, { recursive: true });
+  console.log(`installed skill → ${dest}`);
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 
 function main() {
-  const opt = parseArgs(process.argv.slice(2));
+  const raw = process.argv.slice(2);
+  if (raw[0] === "web") return cmdWeb(raw.slice(1));
+  if (raw[0] === "skill") return cmdSkill(raw.slice(1));
+  if (raw[0] === "version") { console.log(VERSION); return; }
+  const isFrameCmd = raw[0] === "frame";
+  if (raw[0] && !raw[0].startsWith("-") && !isFrameCmd) { console.error(`ascii-globe: unknown command ${raw[0]} (try --help)`); process.exit(2); }
+  const opt = parseArgs(isFrameCmd ? raw.slice(1) : raw);
+  if (isFrameCmd) opt.frame = true;
   if (opt.help) { process.stdout.write(HELP); return; }
+  if (opt.version) { console.log(VERSION); return; }
 
   const piece = {
     places: PLACES, arcs: ARCS,
