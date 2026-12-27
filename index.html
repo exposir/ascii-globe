@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Network globe</title>
+    <meta name="description" content="A globe drawn in text characters, turning slowly, with arcs between cities." />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("https://asciiui.site/v1/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+
+      :root {
+        --ascii-font: "JetBrains Mono", ui-monospace, monospace;
+        --page: #09090b;
+        --ink: #f2efe7;
+        --ink-soft: #c9c4b8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--page);
+        color: var(--ink);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        overflow: hidden;
+        background: #000;
+      }
+
+      /* Soft dark band behind the headline so it stays readable over the globe. */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 1;
+        height: min(42%, 21rem);
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.96), rgba(0, 0, 0, 0.86) 50%, rgba(0, 0, 0, 0));
+        pointer-events: none;
+      }
+
+      .hero__art {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+
+      .hero__art ascii-piece {
+        display: block;
+        width: 100%;
+      }
+
+      .hero__copy {
+        position: relative;
+        z-index: 2;
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: clamp(2rem, 7vh, 5rem) 1.5rem 0;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .hero__copy h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4.5vw, 3.5rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        text-wrap: balance;
+      }
+
+      .hero__copy p {
+        margin: 0.75rem 0 0;
+        font-size: clamp(1rem, 1.25vw, 1.125rem);
+        line-height: 1.5;
+        color: var(--ink-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hero">
+      <div class="hero__art">
+        <ascii-piece name="globe" props='{"lines":"#A8A399","arcColor":"#F6C21C","focus":0.5,"labels":false,"spin":12}'></ascii-piece>
+      </div>
+      <div class="hero__copy">
+        <h1>One globe, eight cities</h1>
+        <p>Drag to turn it. Arcs trace the routes between them.</p>
+      </div>
+    </main>
+
+    <script type="module" src="https://asciiui.site/v1/asciiui.js"></script>
+  </body>
+</html>
