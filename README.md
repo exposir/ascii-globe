@@ -1,8 +1,8 @@
 # ascii-globe
 
-AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, props)` function into 24-bit ANSI glyphs, nine pieces ported from [AsciiUI](https://asciiui.site) — globe, starfield, matrix rain, pulse wave, torus knot, terrain, aurora, solar eclipse, orbit loader — and the script-tag web hero that started it.
+AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, props)` function into 24-bit ANSI glyphs, nine pieces ported from [AsciiUI](https://asciiui.site) — globe, starfield, matrix rain, pulse wave, torus knot, terrain, aurora, solar eclipse, orbit loader — four **diagrams** that draw a real engineering picture instead of a mood (a request flowchart, a tiered architecture, a service sequence, a trace waterfall), and the script-tag web hero that started it.
 
-**Live:** [the hero](https://exposir.github.io/ascii-globe/) · [the playground](https://exposir.github.io/ascii-globe/demo.html) · MIT · Node 18+ · no dependencies
+**Live:** [the hero](https://exposir.github.io/ascii-globe/) · [the playground](https://exposir.github.io/ascii-globe/demo.html) · [diagrams](https://exposir.github.io/ascii-globe/demo.html#diagrams) · MIT · Node 18+ · no dependencies
 
 ![the web hero: One globe, eight cities](docs/preview-web.png)
 
@@ -13,9 +13,10 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 | **Web** | `index.html` | the script-tag hero: no build step, no framework |
 | **Stage** | `terminal/stage.mjs` | field → glyphs: ramps, braille, sparse rain, Sobel edges, vignette, palettes, presets |
 | **Pieces** | `terminal/pieces/` | nine AsciiUI animations, one field function each, maths ported 1:1 |
-| **CLI** | `ascii-globe` | `play`, `frame`, `list`, `web`, `skill`; runs straight from GitHub with `npx` |
+| **Diagrams** | `terminal/diagrams/` | four work diagrams on a character canvas — boxes, arrows and labels placed cell by cell |
+| **CLI** | `ascii-globe` | `play`, `frame`, `list`, `diagram`, `diagrams`, `web`, `skill`; runs straight from GitHub with `npx` |
 | **Skill** | `skills/ascii-globe/SKILL.md` | a coding-agent skill: routes, snippets, props, checks |
-| **Playground** | `demo.html` | single-file page that runs the stage and the nine pieces live in the browser; built by `npm run demo` |
+| **Playground** | `demo.html` | single-file page that runs the stage, the nine pieces and the four diagrams live in the browser; built by `npm run demo` |
 
 ## Playground
 
@@ -27,8 +28,53 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 - every piece exposes the props its field reads (sliders, switches, colours, the loader's `progress`), plus `n` / `p` / `space` and drag / hover on the screen itself
 - the CLI command that reproduces the current frame is printed under the terminal and updates as you go; *copy ANSI frame* puts the exact `frame` output on your clipboard
 - the clock, frame counter and params are the stage's, so `frame` at the same `--t` prints the same bytes
+- a second terminal below it runs the four diagrams — pick one, pause, restart, or copy its ANSI frame; the bytes match `ascii-globe diagram <name> --cols 100 --rows 28 --t <posterT>`, and on narrow screens the frame scrolls sideways instead of shrinking below its minimum width
 
-`node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs` and `scripts/demo/template.html` — edit those, not the built file.
+`node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs`, `terminal/diagrams/*.mjs` and `scripts/demo/template.html` — edit those, not the built file.
+
+## Diagrams
+
+![the diagrams section of the playground: the request flowchart in a terminal, the four diagrams listed beside it](docs/preview-diagrams.png)
+
+The stage turns a field into glyphs; the other renderer is a **character canvas** that places boxes, lines, labels and arrows cell by cell from a diagram's own data, then animates the flow across them. These are the pictures a runbook, a design doc or an incident review actually reaches for. No preset or palette flags here: a diagram picks its own colours and its own layout. The same `draw(c, t)` runs in `ascii-globe diagram`, in a `--frame` at any `--t`, and in the playground at <https://exposir.github.io/ascii-globe/demo.html#diagrams>.
+
+![four diagrams: request flowchart, request architecture, order sequence, request trace](docs/diagrams.png)
+
+| diagram | min | loop | what it shows |
+| --- | --- | --- | --- |
+| `flowchart` | 62×28 | 21.8 s | `POST /v1/orders` walking a decision flow — api key, quota, cache, stock — four runs, four outcomes. The token takes the branch each run really takes, and the chart keeps the trail behind it. |
+| `architecture` | 94×27 | 9.4 s | A checkout request through four tiers — clients, edge, services, data. Each hop lights its component, leaves its arrow behind, and adds its latency to the tier it ran in: 128 ms over 10 hops, payments the slowest at 46 ms. |
+| `sequence` | 88×24 | 10.9 s | An order across six participants — client, gateway, orders, inventory, payments, kafka. Calls draw in, replies come back dashed, the async event leaves at the end; lifelines and crossings stay aligned. |
+| `trace` | 82×20 | 7.7 s | A 128 ms request as a distributed trace waterfall: ten spans indented by call depth, bars scaled to 128 ms, growing under a playhead; the critical path — gateway → orders → payments, 46 ms — is amber. |
+
+```sh
+npx -y github:exposir/ascii-globe diagrams                    # list the four
+npx -y github:exposir/ascii-globe diagram flowchart           # interactive; n / p switch, space pauses, q quits
+npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 6.7   # one ANSI frame on stdout
+```
+
+- each diagram declares a minimum canvas (the `min` column); a terminal smaller than that gets a `needs 62 × 28 cells` notice instead of a squashed drawing
+- `--cols`, `--rows`, `--t`, `--still`, `--frame` work as they do for pieces; `--preset`, `--style`, `--palette`, `--colour`, `--outlines`, `--vignette` are for the pieces and do not apply
+- the status line names the current step (`run 2/4 · rate limited · quota left? —no→ 429 rate limited`, `hop 7/10 · services/inventory · reserve sku_104 · 18 ms · total 55 ms`, `message 7/9 · orders → kafka · emit created · async`, `t 47 ms · payments charge · 46 ms · critical`)
+
+### Drawing one
+
+A diagram is data plus a pure `draw(c, t)` — no imports, no state, so `--t`, pause and the browser canvas all land on the same frame.
+
+```js
+// terminal/diagrams/<slug>.mjs
+export default {
+  slug: "flowchart",
+  name: "Request flowchart",
+  description: "…one sentence for `ascii-globe diagrams`…",
+  minCols: 62, minRows: 28,
+  duration: 21.8, posterT: 4.9,
+  draw(c, t) { /* c is a cols × rows character canvas; paint it for time t */ },
+  status(t) { return "one line for the status bar"; },
+};
+```
+
+`createCanvas(cols, rows)` returns `c` with `cols`, `rows`, `clear()`, `put(x, y, ch, colour)`, `text(x, y, "label", colour)` (returns the end column), `hline(x, y, len, colour, ch?)`, `vline(x, y, len, colour, ch?)`, `fill(x, y, w, h, ch, colour)` and `box(x, y, w, h, { col, title, titleCol, style: "round" | "single" | "double" | "heavy" })`. Colours are `#rrggbb`. `c.st` is the same cell state `stage.mjs` produces (`ch`, `lit`, `r/g/b`), so the diff writer, `plainFrame()` and `--frame` are shared with the pieces. Add one import to `terminal/diagrams/index.mjs` and `ascii-globe diagram <slug>` picks it up.
 
 ## Web
 
@@ -169,6 +215,8 @@ What `ctx` carries: `cols`, `rows` (for braille these are 2× and 4× the cell c
 | `ascii-globe [play] [piece] [options]` | interactive; piece defaults to `globe` |
 | `ascii-globe frame [piece] [options]` | print one ANSI frame and exit (same as `--frame`) |
 | `ascii-globe list` | the catalogue: default preset, style, mouse hint, description |
+| `ascii-globe diagram [name] [options]` | interactive work diagram — `flowchart` `architecture` `sequence` `trace`; defaults to `flowchart` |
+| `ascii-globe diagrams` | the four diagrams with their minimum canvas, loop length and a sentence |
 | `ascii-globe web [dir]` | copy the web hero — `index.html` + `favicon.svg` — into `dir` (default `.`, skips files that exist) |
 | `ascii-globe skill` | print the path of the bundled agent skill |
 | `ascii-globe skill install [dir]` | copy the skill into `dir` (default `~/.claude/skills`) |
@@ -186,7 +234,7 @@ What `ctx` carries: `cols`, `rows` (for braille these are 2× and 4× the cell c
 | `--spin --tilt --focus --lines --arc-color --place-color` | hero values | globe props as flags |
 | `--t <sec>` | the piece's poster time | frame time |
 | `--warmup <sec>` | 0 | rehearse stateful pieces before the frame (single-frame renders have no history otherwise) |
-| `--cols <n>` `--rows <n>` | `$COLUMNS` or 120; 16:9 | frame size in cells |
+| `--cols <n>` `--rows <n>` | `$COLUMNS` or 120; 16:9 | frame size in cells (diagrams also take `--cols --rows --t --still --frame`) |
 | `--aspect <n>` | 0.5 | cell width ÷ cell height |
 | `--still` | | poster frame at rest; `space` starts the animation |
 | `--fps <n>` | 30 | frame cap |
@@ -195,7 +243,7 @@ Braille pieces need a font with the Braille Patterns block (U+2800–28FF). Most
 
 ## Agent skill
 
-`skills/ascii-globe/SKILL.md` is a ready-made agent skill (Claude Code, Codex, and anything that reads `name` + `description` front-matter): which route to take — the web snippet or the terminal CLI — the exact snippets, the nine pieces and their props, the look flags, and how to check the result.
+`skills/ascii-globe/SKILL.md` is a ready-made agent skill (Claude Code, Codex, and anything that reads `name` + `description` front-matter): which route to take — the web snippet, the terminal CLI, or a work diagram — the exact snippets, the nine pieces and their props, the four diagrams and their minimum sizes, the look flags, and how to check the result.
 
 ```sh
 ascii-globe skill install                     # → ~/.claude/skills/ascii-globe
@@ -206,13 +254,15 @@ ascii-globe skill install ~/.codex/skills     # or wherever your agent looks for
 
 ```
 index.html                  the web hero
-demo.html                   the playground page (built: stage + pieces inlined)
+demo.html                   the playground page (built: stage + pieces + diagrams inlined)
 scripts/build-demo.mjs      builds demo.html from the template and terminal/
 scripts/demo/template.html  the playground page: markup, styles, controls
 favicon.svg
 terminal/stage.mjs          the stage: field → glyphs (ramps, braille, sparse, Sobel, vignette, palettes, presets)
 terminal/pieces/*.mjs       nine pieces, one field function each
 terminal/pieces/index.mjs   the catalogue
+terminal/diagrams/canvas.mjs  the character canvas: boxes, lines, labels, arrows -> stage.st
+terminal/diagrams/*.mjs     four work diagrams + index.mjs (the diagram catalogue)
 terminal/globe.mjs          ascii-globe CLI and interactive runner
 skills/ascii-globe/         agent skill (SKILL.md)
 docs/                       screenshots and demo gifs used above

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>ascii-globe — playground</title>
-<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces, ten styles, nine presets, palettes, props and the CLI command that reproduces every frame.">
+<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus four work diagrams — flowchart, architecture, sequence, trace — with looks, props and the CLI command that reproduces every frame.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://asciiui.site" crossorigin>
 <style>
@@ -253,6 +253,21 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 .web { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 900px) { .web { grid-template-columns: minmax(0, 1fr); } }
 
+/* ── diagrams ─────────────────────────────────────────────────────────── */
+.dlist { display: grid; gap: 8px; align-content: start; }
+.ditem { display: grid; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 11px 13px 12px; cursor: pointer; }
+.ditem:hover { border-color: var(--line-2); }
+.ditem[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-bg); }
+.ditem b { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.ditem[aria-pressed="true"] b { color: var(--accent); }
+.ditem span { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.ditem[aria-pressed="true"] span { color: var(--soft); }
+.term__scroll { width: 100%; overflow-x: auto; overflow-y: hidden; }
+.term__screen.dscreen { width: calc(var(--dcols) * var(--cw)); height: calc(var(--drows) * var(--ch)); margin: 0; cursor: default; touch-action: pan-x; }
+.dview { position: relative; width: calc(var(--dcols) * var(--cw)); margin-inline: auto; }
+.dbtns { margin-top: 10px; }
+.dunder { margin-top: 12px; max-width: 78ch; }
+
 /* ── footer ───────────────────────────────────────────────────────────── */
 .foot { margin-top: clamp(60px, 8vw, 110px); border-top: 1px solid var(--line); padding: 30px 0 56px; }
 .foot__in { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; align-items: baseline; }
@@ -272,6 +287,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
     <a class="brand" href="#top"><b>ascii-globe</b><i>·</i><span>playground</span></a>
     <div class="nav">
       <a href="#playground">Playground</a>
+      <a href="#diagrams">Diagrams</a>
       <a href="#pieces">Pieces</a>
       <a href="#looks">Looks</a>
       <a href="#engine">Engine</a>
@@ -287,12 +303,12 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 
 <header class="hero wrap">
   <p class="eyebrow">terminal/stage.mjs — running live</p>
-  <h1>Nine AsciiUI pieces, rendered by the terminal stage.</h1>
-  <p class="lede">Everything in the terminal below is drawn by <code>terminal/stage.mjs</code>, the same renderer the <code>ascii-globe</code> CLI uses, running the same nine field functions as the AsciiUI pieces. Switch the piece, change the look, drag the props — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
+  <h1>Nine animations, four diagrams, one terminal stage.</h1>
+  <p class="lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for four work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
   <div class="hero__links">
     <a class="btn btn--accent" href="#playground">Play with the terminal</a>
+    <a class="btn" href="#diagrams">Diagrams that do a job</a>
     <a class="btn" href="https://github.com/exposir/ascii-globe" rel="noopener">Source on GitHub</a>
-    <a class="btn" href="https://exposir.github.io/ascii-globe/">The web hero ↗</a>
   </div>
 </header>
 
@@ -362,6 +378,51 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
           <p class="pbtip">Click the terminal to focus it: <kbd>n</kbd> / <kbd>p</kbd> change piece, <kbd>space</kbd> pauses. Move or drag the pointer inside it to drive the piece. <em>Restart</em> rewinds the piece's own clock; <em>copy ANSI frame</em> puts the current frame on your clipboard as 24-bit ANSI text.</p>
         </div>
       </aside>
+    </div>
+  </div>
+</section>
+
+<section id="diagrams" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Diagrams that do a job</h2>
+      <p>Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and animated to show the flow — the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
+    </div>
+
+    <div class="pgrid">
+      <div>
+        <div class="term" id="dterm">
+          <div class="term__bar">
+            <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term__title" id="dTitle">ascii-globe — diagram</span>
+            <span class="term__stat" id="dStat" aria-hidden="true">—</span>
+          </div>
+          <div class="term__body">
+            <div class="term__scroll" id="dscroll">
+              <div class="term__view dview" id="dview">
+                <div class="term__screen dscreen" id="dscreen" tabindex="0" role="img" aria-label="Live terminal diagram. Press n or p to switch diagram, space to pause, or pick one from the list beside it."></div>
+              </div>
+            </div>
+          </div>
+          <div class="term__status" aria-hidden="true"><span id="dStatus"></span></div>
+        </div>
+
+        <div class="cmd">
+          <span class="cmd__ps" aria-hidden="true">$</span>
+          <code class="cmd__text" id="dCmd"></code>
+          <button class="cmd__copy" id="dCopyCmd" type="button">copy</button>
+        </div>
+
+        <div class="pbtns dbtns">
+          <button class="pbtn" id="dPause" type="button" aria-pressed="false"><span id="dPauseLabel">pause</span> <kbd>space</kbd></button>
+          <button class="pbtn" id="dRestart" type="button">restart</button>
+          <button class="pbtn" id="dAnsi" type="button">copy ANSI frame</button>
+        </div>
+
+        <p class="under__desc dunder" id="dLine"></p>
+      </div>
+
+      <aside class="dlist" id="dlist" aria-label="Diagrams"></aside>
     </div>
   </div>
 </section>
@@ -573,6 +634,9 @@ npx -y github:exposir/ascii-globe torus-knot         <span class="cmt"># any of 
 npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 --preset amber
 npx -y github:exposir/ascii-globe play aurora-ribbon --palette ice --style detailed
 npx -y github:exposir/ascii-globe list               <span class="cmt"># catalogue: defaults and mouse hints</span>
+npx -y github:exposir/ascii-globe diagram flowchart  <span class="cmt"># a work diagram, live</span>
+npx -y github:exposir/ascii-globe diagram trace --cols 100 --t 6
+npx -y github:exposir/ascii-globe diagrams           <span class="cmt"># flowchart · architecture · sequence · trace</span>
 npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put ascii-globe on your PATH</span></code>
 </pre>
     </div>
@@ -580,7 +644,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
     <div class="cli__cols">
       <div class="cli__col">
         <h3>keys</h3>
-        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
+        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset — or next / previous diagram. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
       </div>
       <div class="cli__col">
         <h3>flags</h3>
@@ -588,7 +652,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
       </div>
       <div class="cli__col">
         <h3>other commands</h3>
-        <p><code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
+        <p><code>diagram [name]</code> plays a work diagram and <code>diagrams</code> lists them. <code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the piece catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
       </div>
     </div>
   </div>
@@ -623,7 +687,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both.</p>
+    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers.</p>
     <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/">hero</a></p>
   </div>
 </footer>
@@ -631,9 +695,9 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 <noscript><div class="wrap noscript">The playground runs the terminal stage in your browser and needs JavaScript. The screenshots and the CLI work without it.</div></noscript>
 
 <script type="module">
-// Inlined at build time by scripts/build-demo.mjs from terminal/stage.mjs + terminal/pieces/*.mjs.
+// Inlined at build time by scripts/build-demo.mjs from terminal/stage.mjs + terminal/pieces/*.mjs
 
-// Edit those files, not this copy, then run: npm run demo
+// and terminal/diagrams/*.mjs. Edit those files, not this copy, then run: npm run demo
 
 // AsciiUI · terminal stage
 // The AsciiUI engine (https://asciiui.site, MIT) reduced to what a terminal cell can show:
@@ -1672,6 +1736,657 @@ PIECES.push(__piece__);
 
 const PIECE_MAP = Object.fromEntries(PIECES.map((p) => [p.slug, p]));
 
+// A character grid for diagrams: boxes, lines, labels, arrowheads, colours.
+// Not luminance — every cell is placed by hand, so a diagram reads like the drawing
+// it is. Frames come out in the same shape as stage.st ({ cols, rows, ch, lit,
+// cr, cg, cb }), so plainFrame() / diffFrame() write them as 24-bit ANSI unchanged.
+//
+// The whole thing lives inside createCanvas so the file adds exactly one name to
+// the module scope — the demo build inlines it next to terminal/stage.mjs.
+
+function createCanvas(cols, rows) {
+  const n = cols * rows;
+  const st = {
+    cols, rows, aspect: 0.5,
+    ch: new Array(n).fill(" "),
+    lit: new Uint8Array(n),
+    cr: new Uint8Array(n), cg: new Uint8Array(n), cb: new Uint8Array(n),
+  };
+  const cache = new Map();
+  const rgb = (col) => {
+    if (typeof col !== "string") return col;
+    let c = cache.get(col);
+    if (!c) {
+      const h = col.replace("#", "");
+      c = [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+      cache.set(col, c);
+    }
+    return c;
+  };
+  const api = {
+    cols, rows, st,
+    clear() { st.ch.fill(" "); st.lit.fill(0); return api; },
+    put(x, y, ch, col) {
+      x |= 0; y |= 0;
+      if (x < 0 || y < 0 || x >= cols || y >= rows) return api;
+      const i = y * cols + x, c = rgb(col);
+      st.ch[i] = ch; st.lit[i] = 1; st.cr[i] = c[0]; st.cg[i] = c[1]; st.cb[i] = c[2];
+      return api;
+    },
+    text(x, y, s, col) {
+      for (let k = 0; k < s.length; k++) api.put(x + k, y, s[k], col);
+      return x + s.length;
+    },
+    hline(x, y, len, col, ch = "─") { for (let k = 0; k < len; k++) api.put(x + k, y, ch, col); return api; },
+    vline(x, y, len, col, ch = "│") { for (let k = 0; k < len; k++) api.put(x, y + k, ch, col); return api; },
+    fill(x, y, w, h, ch, col) { for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) api.put(x + k, y + j, ch, col); return api; },
+    // box: border + optional title set into the top edge ( "─ title ─" )
+    box(x, y, w, h, o = {}) {
+      const S = {
+        round:  ["╭", "╮", "╰", "╯", "─", "│"],
+        single: ["┌", "┐", "└", "┘", "─", "│"],
+        double: ["╔", "╗", "╚", "╝", "═", "║"],
+        heavy:  ["┏", "┓", "┗", "┛", "━", "┃"],
+      }[o.style || "round"] || ["╭", "╮", "╰", "╯", "─", "│"];
+      const col = o.col || "#888888", tc = o.titleCol || col;
+      if (w < 2 || h < 2) return api;
+      api.put(x, y, S[0], col); api.put(x + w - 1, y, S[1], col);
+      api.put(x, y + h - 1, S[2], col); api.put(x + w - 1, y + h - 1, S[3], col);
+      api.hline(x + 1, y, w - 2, col, S[4]);
+      api.hline(x + 1, y + h - 1, w - 2, col, S[4]);
+      api.vline(x, y + 1, h - 2, col, S[5]);
+      api.vline(x + w - 1, y + 1, h - 2, col, S[5]);
+      if (o.title && o.title.length + 6 <= w) api.text(x + 2, y, ` ${o.title} `, tc);
+      return api;
+    },
+  };
+  return api;
+}
+
+const DIAGRAMS = [];
+
+// ── terminal/diagrams/flowchart.mjs ──────────────────────────────────────────
+{
+// Flowchart — one API request walking a decision flow. Four runs, four outcomes:
+// the happy path, rate limited, served from cache, out of stock. The token follows
+// the branch that run actually takes, and the chart keeps the trail.
+
+const FLOW_COL = {
+  caption: "#625e54",
+  boxLine: "#514e46", boxText: "#a8a294",
+  visitedLine: "#8a7638", visitedText: "#ded7c6",
+  activeLine: "#f6c21c", activeText: "#ffd955",
+  ok: "#7ce38b", err: "#ff7a6b",
+  edgeDim: "#3a3833", edgeLabel: "#666257",
+  edgeDone: "#8a7638", edgeDoneLabel: "#b39c4f",
+  edgeNow: "#f6c21c", edgeNowLabel: "#ffd955",
+  token: "#fff1b8",
+};
+
+const FLOW_NODES = [
+  { id: "start",  r: 0, c: 0, label: "POST /v1/orders" },
+  { id: "key",    r: 1, c: 0, label: "api key valid?",  down: "yes",  side: "no" },
+  { id: "quota",  r: 2, c: 0, label: "quota left?",     down: "yes",  side: "no" },
+  { id: "cache",  r: 3, c: 0, label: "cache hit?",      down: "miss", side: "hit" },
+  { id: "stock",  r: 4, c: 0, label: "reserve stock",   down: "ok",   side: "fail" },
+  { id: "charge", r: 5, c: 0, label: "charge + write" },
+  { id: "done",   r: 6, c: 0, label: "201 Created" },
+  { id: "e401",   r: 1, c: 1, label: "401 unauthorized" },
+  { id: "e429",   r: 2, c: 1, label: "429 rate limited" },
+  { id: "cached", r: 3, c: 1, label: "200 · cached 12 ms" },
+  { id: "e409",   r: 4, c: 1, label: "409 out of stock" },
+];
+
+const FLOW_RUNS = [
+  { title: "new order",    path: ["start", "key", "quota", "cache", "stock", "charge", "done"], result: "ok",  note: "201 Created · 142 ms" },
+  { title: "rate limited", path: ["start", "key", "quota", "e429"], result: "err", note: "429 Rate limited · 0 ms" },
+  { title: "cache hit",    path: ["start", "key", "quota", "cache", "cached"], result: "ok", note: "200 OK · served from cache" },
+  { title: "out of stock", path: ["start", "key", "quota", "cache", "stock", "e409"], result: "err", note: "409 Out of stock" },
+];
+
+const F_PRE = 0.55, F_HOP = 0.62, F_END = 1.6, F_GAP = 0.5;
+const flowRunLen = (run) => F_PRE + (run.path.length - 1) * F_HOP + F_END + F_GAP;
+const F_TOTAL = FLOW_RUNS.reduce((s, r) => s + flowRunLen(r), 0);
+
+function flowState(t) {
+  let x = ((t % F_TOTAL) + F_TOTAL) % F_TOTAL;
+  for (let ri = 0; ri < FLOW_RUNS.length; ri++) {
+    const run = FLOW_RUNS[ri], len = flowRunLen(run);
+    if (x >= len) { x -= len; continue; }
+    const last = run.path.length - 1;
+    if (x < F_PRE) return { ri, run, phase: "pre", active: run.path[0], visited: [], hop: -1, p: 0 };
+    x -= F_PRE;
+    const k = Math.floor(x / F_HOP);
+    if (k < last) return {
+      ri, run, phase: "hop", hop: k, p: (x - k * F_HOP) / F_HOP,
+      from: run.path[k], to: run.path[k + 1], active: run.path[k + 1], visited: run.path.slice(0, k + 1),
+    };
+    x -= last * F_HOP;
+    if (x < F_END) return { ri, run, phase: "end", hop: last, p: 1, active: run.path[last], visited: run.path.slice(0, last) };
+    return { ri, run, phase: "fade", hop: last, p: 1, active: null, visited: [] };
+  }
+  return { ri: 0, run: FLOW_RUNS[0], phase: "fade", active: null, visited: [], hop: -1, p: 0 };
+}
+
+function flowEdgeState(a, b, st) {
+  const { run, phase, hop } = st;
+  if (phase === "fade" || phase === "pre") return null;
+  let idx = -1;
+  for (let k = 0; k < run.path.length - 1; k++) if (run.path[k] === a && run.path[k + 1] === b) idx = k;
+  if (idx < 0) return null;
+  if (phase === "end") return "done";
+  return idx < hop ? "done" : idx === hop ? "now" : "future";
+}
+
+const flowNode = (id) => FLOW_NODES.find((n) => n.id === id);
+
+const __diagram__ = {
+  slug: "flowchart",
+  name: "Request flowchart",
+  description: "One API request walks a decision flow — auth, quota, cache, stock — four runs, four outcomes. The token takes the branch each run really takes, and the chart keeps the trail.",
+  minCols: 62, minRows: 28,
+  duration: F_TOTAL, posterT: 4.9,
+
+  draw(c, t) {
+    c.clear();
+    const W = 24, W2 = 24, GAP = 10, ROW = 4, H = 3, ROWS = 7;
+    const totalW = W + GAP + W2, totalH = ROW * ROWS - 1;
+    const left = Math.max(0, Math.floor((c.cols - totalW) / 2));
+    const cap = c.rows - totalH >= 1;
+    const top = cap ? 1 + Math.floor((c.rows - 1 - totalH) / 2) : Math.max(0, Math.floor((c.rows - totalH) / 2));
+    const st = flowState(t);
+    const cx = left + Math.floor(W / 2);
+    if (cap) c.text(left, 0, "POST /v1/orders — one request, four outcomes", FLOW_COL.caption);
+
+    // boxes
+    for (const nd of FLOW_NODES) {
+      const x = left + nd.c * (W + GAP), y = top + nd.r * ROW, w = nd.c ? W2 : W;
+      let line = FLOW_COL.boxLine, text = FLOW_COL.boxText;
+      if (st.active === nd.id) {
+        if (st.phase === "end") line = text = st.run.result === "ok" ? FLOW_COL.ok : FLOW_COL.err;
+        else { line = FLOW_COL.activeLine; text = FLOW_COL.activeText; }
+      } else if (st.visited.includes(nd.id)) { line = FLOW_COL.visitedLine; text = FLOW_COL.visitedText; }
+      c.box(x, y, w, H, { col: line, style: "round" });
+      c.text(x + Math.floor((w - nd.label.length) / 2), y + 1, nd.label, text);
+    }
+
+    // vertical edges: main column, row r → r + 1
+    const main = FLOW_NODES.filter((n) => n.c === 0);
+    for (let r = 0; r < ROWS - 1; r++) {
+      const a = main[r], b = main[r + 1];
+      const es = flowEdgeState(a.id, b.id, st);
+      const line = es === "now" ? FLOW_COL.edgeNow : es === "done" ? FLOW_COL.edgeDone : FLOW_COL.edgeDim;
+      const lab = es === "now" ? FLOW_COL.edgeNowLabel : es === "done" ? FLOW_COL.edgeDoneLabel : FLOW_COL.edgeLabel;
+      const yb = top + r * ROW + 2, yg = yb + 1;
+      c.put(cx, yb, "┬", line);
+      c.put(cx, yg, "▼", line);
+      if (a.down) c.text(cx + 2, yg, a.down, lab);
+    }
+
+    // branch edges: decision → right-hand outcome
+    for (const nd of FLOW_NODES) {
+      if (!nd.side) continue;
+      const side = FLOW_NODES.find((n) => n.c === 1 && n.r === nd.r);
+      const es = flowEdgeState(nd.id, side.id, st);
+      const line = es === "now" ? FLOW_COL.edgeNow : es === "done" ? FLOW_COL.edgeDone : FLOW_COL.edgeDim;
+      const lab = es === "now" ? FLOW_COL.edgeNowLabel : es === "done" ? FLOW_COL.edgeDoneLabel : FLOW_COL.edgeLabel;
+      const y = top + nd.r * ROW + 1;
+      const x0 = left + W - 1, x1 = left + W + GAP;
+      c.put(x0, y, "├", line);
+      for (let x = x0 + 1; x < x1 - 1; x++) c.put(x, y, "─", line);
+      c.put(x1 - 1, y, "▶", line);
+      c.text(x0 + 2, y, ` ${nd.side} `, lab);
+    }
+
+    // the token, sliding out of the node it just left
+    if (st.phase === "hop" && st.p < 0.62) {
+      const a = flowNode(st.from), b = flowNode(st.to);
+      if (a.c === 0 && b.c === 0) c.put(cx, top + a.r * ROW + 3, "●", FLOW_COL.token);
+      else {
+        const y = top + a.r * ROW + 1;
+        const xa = left + W, xb = left + W + GAP - 1;
+        c.put(Math.round(xa + (xb - xa) * (st.p / 0.62) * 0.6), y, "●", FLOW_COL.token);
+      }
+    }
+  },
+
+  status(t) {
+    const st = flowState(t);
+    const cap = `run ${st.ri + 1}/${FLOW_RUNS.length} · ${st.run.title}`;
+    if (st.phase === "fade") return cap;
+    if (st.phase === "pre") return `${cap} · ${flowNode(st.run.path[0]).label}`;
+    if (st.phase === "end") return `${cap} · ${st.run.note}`;
+    const a = flowNode(st.from), b = flowNode(st.to);
+    return `${cap} · ${a.label} —${b.c === 1 ? a.side : a.down}→ ${b.label}`;
+  },
+};
+DIAGRAMS.push(__diagram__);
+}
+
+// ── terminal/diagrams/architecture.mjs ───────────────────────────────────────
+{
+// Architecture — four tiers (clients, edge, services, data) and one checkout request
+// travelling through them. Hop arrows stay behind as a trail, each tier's title carries
+// its running latency, and the hop notes explain what each component is doing.
+
+const A_COL = {
+  bandLine: "#3a3832", bandTitle: "#8a8574", caption: "#625e54",
+  boxLine: "#514e46", boxText: "#a8a294",
+  visitedLine: "#8a7638", visitedText: "#ded7c6",
+  activeLine: "#f6c21c", activeText: "#ffd955",
+  arrowDim: "#3a3833", arrowDone: "#8a7638", arrowNow: "#f6c21c", token: "#fff1b8",
+};
+
+const A_BANDS = [
+  { key: "clients",  items: ["web app", "mobile app", "partner api"] },
+  { key: "edge",     items: ["cdn + waf", "load balancer", "api gateway"] },
+  { key: "services", items: ["auth", "orders", "inventory", "payments"] },
+  { key: "data",     items: ["redis", "postgres", "kafka"] },
+];
+
+const A_STEPS = [
+  { band: 0, item: "web app",       ms: 1,  note: "submit checkout" },
+  { band: 1, item: "cdn + waf",     ms: 4,  note: "tls, waf rules" },
+  { band: 1, item: "load balancer", ms: 1,  note: "pick a node" },
+  { band: 1, item: "api gateway",   ms: 3,  note: "route /orders" },
+  { band: 2, item: "auth",          ms: 6,  note: "verify jwt" },
+  { band: 2, item: "orders",        ms: 22, note: "create order" },
+  { band: 2, item: "inventory",     ms: 18, note: "reserve sku_104" },
+  { band: 3, item: "postgres",      ms: 24, note: "INSERT order + items" },
+  { band: 3, item: "kafka",         ms: 3,  note: "emit order.created" },
+  { band: 2, item: "payments",      ms: 46, note: "charge 42.00" },
+];
+
+const A_DUR = A_STEPS.map((s) => Math.max(0.7, Math.min(1.35, 0.55 + s.ms / 110)));
+const A_HOLD = 2.0;
+const A_TOTAL = A_DUR.reduce((a, b) => a + b, 0) + A_HOLD;
+
+function archState(t) {
+  let x = ((t % A_TOTAL) + A_TOTAL) % A_TOTAL;
+  for (let i = 0; i < A_STEPS.length; i++) {
+    if (x < A_DUR[i]) return { i, p: x / A_DUR[i], done: false };
+    x -= A_DUR[i];
+  }
+  return { i: A_STEPS.length - 1, p: 1, done: true };
+}
+
+function archLayout(cols, rows) {
+  const bx = 2, bw = cols - 4, BH = 5, GAP = 2, ROW = BH + GAP;
+  const totalH = 4 * BH + 3 * GAP;
+  const top = Math.max(0, Math.floor((rows - totalH) / 2));
+  const bands = A_BANDS.map((b, i) => {
+    const y = top + i * ROW;
+    const n = b.items.length, w = n === 4 ? 17 : 18, gap = 6;
+    const total = n * w + (n - 1) * gap;
+    const x0 = bx + Math.floor((bw - total) / 2);
+    const items = b.items.map((name, k) => ({
+      name, x: x0 + k * (w + gap), y: y + 1, w, h: 3,
+    }));
+    return { key: b.key, y, items };
+  });
+  return { bx, bw, BH, ROW, top, bands, cx: bx + Math.floor(bw / 2), totalH };
+}
+
+const __diagram__ = {
+  slug: "architecture",
+  name: "Request architecture",
+  description: "A layered stack — clients, edge, services, data — with one checkout request walking through it. Each hop lights its component, leaves its arrow behind, and adds its latency to the tier it ran in.",
+  minCols: 94, minRows: 27,
+  duration: A_TOTAL, posterT: A_TOTAL - 1.0,
+
+  draw(c, t) {
+    c.clear();
+    const L = archLayout(c.cols, c.rows);
+    const st = archState(t);
+    const done = st.done;
+    const itemOf = (step) => L.bands[step.band].items.find((it) => it.name === step.item);
+
+    // outer tiers + running latency in the title
+    for (let bi = 0; bi < L.bands.length; bi++) {
+      const band = L.bands[bi];
+      let sub = 0, any = false;
+      for (let k = 0; k <= st.i; k++) if (A_STEPS[k].band === bi) { sub += A_STEPS[k].ms; any = true; }
+      c.box(L.bx, band.y, L.bw, L.BH, {
+        col: A_COL.bandLine, title: any ? `${band.key} · ${sub} ms` : band.key, titleCol: A_COL.bandTitle,
+      });
+    }
+    if (L.top >= 1) c.text(L.bx + 2, 0, "POST /v1/orders — one request through the stack", A_COL.caption);
+
+    // components
+    for (let bi = 0; bi < L.bands.length; bi++) {
+      for (const it of L.bands[bi].items) {
+        const idx = A_STEPS.findIndex((s) => s.band === bi && s.item === it.name);
+        let line = A_COL.boxLine, text = A_COL.boxText;
+        if (idx >= 0) {
+          if (idx === st.i) { line = A_COL.activeLine; text = A_COL.activeText; }
+          else if (idx < st.i || done) { line = A_COL.visitedLine; text = A_COL.visitedText; }
+        }
+        c.box(it.x, it.y, it.w, it.h, { col: line });
+        c.text(it.x + Math.floor((it.w - it.name.length) / 2), it.y + 1, it.name, text);
+      }
+    }
+
+    // the hop in progress (if it crosses tiers or stays inside one)
+    const hopIdx = !done && st.i >= 1 ? st.i : -1;
+    const hopA = hopIdx >= 0 ? A_STEPS[st.i - 1] : null, hopB = hopIdx >= 0 ? A_STEPS[st.i] : null;
+    const cross = hopIdx >= 0 && hopA.band !== hopB.band
+      ? { boundary: Math.min(hopA.band, hopB.band), dir: hopB.band > hopA.band ? 1 : -1 }
+      : null;
+
+    // arrows left behind between components of the same tier
+    for (let j = 1; j < A_STEPS.length; j++) {
+      const a = A_STEPS[j - 1], b = A_STEPS[j];
+      if (a.band !== b.band) continue;
+      const col = j === hopIdx ? A_COL.arrowNow : (j < st.i || done) ? A_COL.arrowDone : null;
+      if (!col) continue;
+      const ia = itemOf(a), ib = itemOf(b), y = ia.y + 1;
+      if (ib.x > ia.x) {
+        c.put(ia.x + ia.w - 1, y, "├", col);
+        for (let x = ia.x + ia.w; x < ib.x - 1; x++) c.put(x, y, "─", col);
+        c.put(ib.x - 1, y, "▶", col);
+      } else {
+        c.put(ia.x, y, "┤", col);
+        for (let x = ib.x + ib.w; x < ia.x; x++) c.put(x, y, "─", col);
+        c.put(ib.x + ib.w, y, "◀", col);
+      }
+    }
+
+    // static risers between tiers; the active crossing turns amber and points the way
+    for (let bi = 0; bi < 3; bi++) {
+      const yb = L.bands[bi].y + L.BH;
+      const on = cross && cross.boundary === bi;
+      const col = on ? A_COL.arrowNow : A_COL.arrowDim;
+      if (on && cross.dir < 0) { c.put(L.cx, yb, "▲", col); c.put(L.cx, yb + 1, "│", col); }
+      else { c.put(L.cx, yb, "│", col); c.put(L.cx, yb + 1, "▼", col); }
+    }
+
+    // token
+    if (hopIdx >= 0 && st.p < 0.5) {
+      if (cross) {
+        const yb = L.bands[cross.boundary].y + L.BH;
+        const k = Math.floor(st.p / 0.25) & 1;
+        c.put(L.cx, cross.dir > 0 ? yb + k : yb + 1 - k, "●", A_COL.token);
+      } else {
+        const ia = itemOf(hopA), ib = itemOf(hopB), y = ia.y + 1;
+        const k = st.p / 0.5;
+        if (ib.x > ia.x) c.put(Math.round(ia.x + ia.w + (ib.x - 1 - ia.x - ia.w) * k * 0.65), y, "●", A_COL.token);
+        else c.put(Math.round(ia.x - 1 - (ia.x - 1 - (ib.x + ib.w)) * k * 0.65), y, "●", A_COL.token);
+      }
+    }
+  },
+
+  status(t) {
+    const st = archState(t);
+    if (st.done) return "journey done · 128 ms total · slowest payments 46 ms";
+    const s = A_STEPS[st.i];
+    let cum = 0;
+    for (let k = 0; k <= st.i; k++) cum += A_STEPS[k].ms;
+    return `hop ${st.i + 1}/${A_STEPS.length} · ${A_BANDS[s.band].key}/${s.item} · ${s.note} · ${s.ms} ms · total ${cum} ms`;
+  },
+};
+DIAGRAMS.push(__diagram__);
+}
+
+// ── terminal/diagrams/sequence.mjs ───────────────────────────────────────────
+{
+// Sequence — a checkout call across six services, message by message. Arrows draw in
+// as they are sent; replies come back dashed; the async emit is dashed the other way.
+
+const SEQ_COL = {
+  boxLine: "#514e46", boxText: "#b9b3a4",
+  boxLineOn: "#f6c21c", boxTextOn: "#ffd955",
+  live: "#35332e",
+  lineDim: "#57534a", labelDim: "#8a8574",
+  lineOn: "#f6c21c", labelOn: "#ffd955",
+  reply: "#8f8a7c", labelReply: "#b9b3a4",
+  async: "#8f8a7c", labelAsync: "#b9b3a4",
+  legend: "#5e5a50",
+};
+
+const SEQ_P = ["client", "gateway", "orders", "inventory", "payments", "kafka"];
+
+const SEQ_M = [
+  { from: 0, to: 1, label: "POST /orders" },
+  { from: 1, to: 2, label: "forward" },
+  { from: 2, to: 3, label: "reserve sku" },
+  { from: 3, to: 2, label: "ok · 6 ms",    reply: true },
+  { from: 2, to: 4, label: "charge 42.00" },
+  { from: 4, to: 2, label: "ok · 42 ms",   reply: true },
+  { from: 2, to: 5, label: "emit created", async: true },
+  { from: 2, to: 1, label: "201 · 9 ms",   reply: true },
+  { from: 1, to: 0, label: "201 Created",  reply: true },
+];
+
+const SEQ_SLOT = 0.95, SEQ_HOLD = 2.4;
+const SEQ_TOTAL = SEQ_M.length * SEQ_SLOT + SEQ_HOLD;
+
+function seqState(t) {
+  let x = ((t % SEQ_TOTAL) + SEQ_TOTAL) % SEQ_TOTAL;
+  const i = Math.floor(x / SEQ_SLOT);
+  if (i >= SEQ_M.length) return { i: SEQ_M.length - 1, p: 1, done: true };
+  return { i, p: (x - i * SEQ_SLOT) / SEQ_SLOT, done: false };
+}
+
+function seqLayout(cols, rows) {
+  const n = SEQ_P.length;
+  const step = Math.max(13, Math.min(16, Math.floor((cols - 12) / (n - 1))));
+  const span = step * (n - 1);
+  const x0 = Math.max(7, Math.floor((cols - span) / 2));
+  const top = rows >= 24 ? 1 : 0;
+  const lx = SEQ_P.map((_, i) => x0 + i * step);
+  const yMsg = (i) => top + 4 + i * 2;
+  const yEnd = yMsg(SEQ_M.length - 1) + 2;
+  return { step, x0, top, lx, yMsg, yEnd, span };
+}
+
+const __diagram__ = {
+  slug: "sequence",
+  name: "Order sequence",
+  description: "A checkout call across six services, message by message: the request arrows draw in, replies come back dashed, and the async event leaves the end of the row. Lifelines and crossings stay aligned as it runs.",
+  minCols: 88, minRows: 24,
+  duration: SEQ_TOTAL, posterT: SEQ_TOTAL - 1.0,
+
+  draw(c, t) {
+    c.clear();
+    const L = seqLayout(c.cols, c.rows);
+    const st = seqState(t);
+    const cur = SEQ_M[st.i];
+    const bw = 13, bh = 3;
+
+    // lifelines
+    for (const x of L.lx) c.vline(x, L.top + bh, L.yEnd - (L.top + bh), SEQ_COL.live);
+
+    // messages: completed ones stay, the current one is being drawn
+    const lastDrawn = st.done ? SEQ_M.length - 1 : st.i;
+    for (let i = 0; i <= lastDrawn; i++) {
+      const m = SEQ_M[i];
+      const active = !st.done && i === st.i;
+      const frac = active ? Math.min(1, st.p / 0.5) : 1;
+      const sx = L.lx[m.from], tx = L.lx[m.to], y = L.yMsg(i);
+      const dir = tx > sx ? 1 : -1, span = Math.abs(tx - sx);
+      const col = active ? SEQ_COL.lineOn
+        : m.reply ? SEQ_COL.reply : m.async ? SEQ_COL.async : SEQ_COL.lineDim;
+      const filled = Math.floor(span * frac);
+      if (filled >= 1) {
+        c.put(sx, y, dir > 0 ? "├" : "┤", col);
+        for (let k = 1; k <= filled; k++) {
+          const x = sx + dir * k;
+          if (k === span || k === filled) { c.put(x, y, dir > 0 ? "▶" : "◀", col); break; }
+          c.put(x, y, L.lx.includes(x) ? "┼" : m.reply || m.async ? "╌" : "─", col);
+        }
+      }
+      // label, set into the line once the arrow has landed
+      if (frac >= 1) {
+        const lx0 = Math.min(sx, tx);
+        const labCol = active ? SEQ_COL.labelOn
+          : m.reply ? SEQ_COL.labelReply : m.async ? SEQ_COL.labelAsync : SEQ_COL.labelDim;
+        c.text(lx0 + 2, y, ` ${m.label} `, labCol);
+      }
+    }
+
+    // participant boxes on top of the lifelines
+    const hot = st.done ? [] : [cur.from, cur.to];
+    for (let i = 0; i < SEQ_P.length; i++) {
+      const x = L.lx[i] - (bw - 1) / 2 | 0, on = hot.includes(i);
+      c.box(x, L.top, bw, bh, { col: on ? SEQ_COL.boxLineOn : SEQ_COL.boxLine });
+      c.text(x + Math.floor((bw - SEQ_P[i].length) / 2), L.top + 1, SEQ_P[i], on ? SEQ_COL.boxTextOn : SEQ_COL.boxText);
+    }
+
+    // legend, when there is room under the last lifeline
+    const ly = L.yEnd + 2;
+    if (ly < c.rows) {
+      let x = 1;
+      x = c.text(x, ly, "──▶", SEQ_COL.labelDim) + 1;
+      x = c.text(x, ly, "call", SEQ_COL.legend) + 3;
+      x = c.text(x, ly, "╌◀", SEQ_COL.reply) + 1;
+      x = c.text(x, ly, "reply", SEQ_COL.legend) + 3;
+      x = c.text(x, ly, "╌▶", SEQ_COL.async) + 1;
+      x = c.text(x, ly, "async", SEQ_COL.legend) + 3;
+      c.text(x, ly, "┼", SEQ_COL.legend);
+      c.text(x + 2, ly, "crossing", SEQ_COL.legend);
+    }
+  },
+
+  status(t) {
+    const st = seqState(t);
+    if (st.done) return `done · ${SEQ_M.length} messages · 113 ms · 201 Created`;
+    const m = SEQ_M[st.i];
+    const kind = m.reply ? "reply" : m.async ? "async" : "call";
+    return `message ${st.i + 1}/${SEQ_M.length} · ${SEQ_P[m.from]} → ${SEQ_P[m.to]} · ${m.label} · ${kind}`;
+  },
+};
+DIAGRAMS.push(__diagram__);
+}
+
+// ── terminal/diagrams/trace.mjs ──────────────────────────────────────────────
+{
+// Trace — a distributed trace as a waterfall. Spans grow as the playhead sweeps
+// through 128 ms; the critical path sits in amber, everything else by service.
+
+const TR_COL = {
+  dim: "#5b574e", text: "#b9b3a4", bright: "#fff1b8", faint: "#4a473f",
+  id: "#f6c21c", crit: "#f6c21c", play: "#f6c21c",
+  legend: "#6b6659",
+};
+
+const TR_SVC = {
+  gateway: "#d9d3c2", auth: "#8fa8e8", orders: "#f2efe7", redis: "#ff8577",
+  inventory: "#8fd1b0", postgres: "#7fb6e8", payments: "#f6c21c", kafka: "#c29bff",
+};
+
+// service, span, start ms, duration ms, depth, on the critical path?
+const TR_SPANS = [
+  { svc: "gateway",   name: "POST /v1/orders",    start: 0,   dur: 128, d: 0, crit: true },
+  { svc: "auth",      name: "verify jwt",         start: 2,   dur: 6,   d: 1 },
+  { svc: "orders",    name: "handler",            start: 8,   dur: 112, d: 1, crit: true },
+  { svc: "redis",     name: "GET cart",           start: 10,  dur: 5,   d: 2 },
+  { svc: "inventory", name: "reserve",            start: 16,  dur: 18,  d: 2 },
+  { svc: "postgres",  name: "SELECT stock",       start: 17,  dur: 12,  d: 3 },
+  { svc: "payments",  name: "charge",             start: 36,  dur: 46,  d: 2, crit: true },
+  { svc: "kafka",     name: "emit order.created", start: 84,  dur: 3,   d: 2 },
+  { svc: "postgres",  name: "INSERT orders",      start: 88,  dur: 24,  d: 2 },
+  { svc: "orders",    name: "format response",    start: 116, dur: 4,   d: 2 },
+];
+
+const TR_MS = 128, TR_SWEEP = 5.5, TR_HOLD = 2.2, TR_TOTAL = TR_SWEEP + TR_HOLD;
+const TR_TITLE = "trace 4b91c2e7 · POST /v1/orders · 128 ms · 10 spans";
+const TR_CRIT = "critical: gateway → orders → payments";
+
+function traceLayout(cols, rows) {
+  const nameW = Math.max(...TR_SPANS.map((s) => s.d * 2 + s.svc.length + 2 + s.name.length));
+  const barX = 2 + nameW + 2;
+  const barW = Math.max(10, cols - barX - 9);
+  const top = Math.max(0, Math.floor((rows - 18) / 2));
+  return { nameW, barX, barW, top };
+}
+
+const __diagram__ = {
+  slug: "trace",
+  name: "Request trace",
+  description: "A slow request as a distributed trace waterfall: ten spans, indented by call depth, bars scaled to 128 ms. The playhead sweeps the trace and every span grows as it starts; the critical path is in amber.",
+  minCols: 82, minRows: 20,
+  duration: TR_TOTAL, posterT: TR_TOTAL - 1.0,
+
+  draw(c, t) {
+    c.clear();
+    const L = traceLayout(c.cols, c.rows);
+    const x = ((t % TR_TOTAL) + TR_TOTAL) % TR_TOTAL;
+    const T = Math.min(TR_MS, (x / TR_SWEEP) * TR_MS);
+    const done = x >= TR_SWEEP;
+    const msX = c.cols - 8;
+    const y0 = L.top + 2;
+
+    // header
+    let hx = 1;
+    hx = c.text(hx, L.top, "trace ", TR_COL.dim);
+    hx = c.text(hx, L.top, "4b91c2e7", TR_COL.id);
+    hx = c.text(hx, L.top, " · POST /v1/orders · 128 ms · 10 spans", TR_COL.text);
+    if (hx + 2 + TR_CRIT.length <= c.cols) c.text(c.cols - TR_CRIT.length - 1, L.top, TR_CRIT, TR_COL.dim);
+
+    // spans
+    for (let i = 0; i < TR_SPANS.length; i++) {
+      const s = TR_SPANS[i], y = y0 + i;
+      const started = T > s.start, running = started && T < s.start + s.dur;
+      const svcCol = TR_SVC[s.svc] || TR_COL.text;
+      const nameCol = !started ? TR_COL.faint : running ? TR_COL.bright : TR_COL.text;
+      const nx = 2 + s.d * 2;
+      c.text(nx, y, s.svc, started ? svcCol : TR_COL.faint);
+      c.text(nx + s.svc.length + 2, y, s.name, nameCol);
+
+      const bx = L.barX + Math.round((s.start / TR_MS) * L.barW);
+      const be = L.barX + Math.round(((s.start + s.dur) / TR_MS) * L.barW);
+      const w = Math.max(1, be - bx);
+      const visEnd = Math.min(s.start + s.dur, T);
+      if (visEnd > s.start) {
+        const vw = Math.max(1, Math.round(((visEnd - s.start) / TR_MS) * L.barW));
+        const col = s.crit ? TR_COL.crit : svcCol;
+        c.fill(bx, y, Math.min(w, vw), 1, "█", col);
+      }
+      const durCol = !started ? TR_COL.faint : running ? TR_COL.bright : s.crit ? TR_COL.crit : TR_COL.text;
+      c.text(msX, y, `${String(s.dur).padStart(3)} ms`, durCol);
+    }
+
+    // axis
+    const ay = y0 + TR_SPANS.length;
+    c.hline(L.barX, ay, L.barW + 1, TR_COL.faint, "─");
+    for (const v of [0, 32, 64, 96, 128]) {
+      const tx = L.barX + Math.round((v / TR_MS) * L.barW);
+      c.put(tx, ay, "┬", TR_COL.dim);
+      const lab = v === 128 ? "128 ms" : String(v);
+      c.text(Math.min(c.cols - lab.length, Math.max(0, tx - (v === 0 ? 0 : Math.floor(lab.length / 2)))), ay + 1, lab, TR_COL.dim);
+    }
+
+    // playhead
+    const px = L.barX + Math.min(L.barW, Math.round((T / TR_MS) * L.barW));
+    if (!done) c.vline(px, y0, TR_SPANS.length, TR_COL.play, "┊");
+
+    // legend
+    const ly = ay + 3;
+    if (ly < c.rows) {
+      let lx = 1;
+      lx = c.text(lx, ly, "┊", TR_COL.play) + 1;
+      lx = c.text(lx, ly, "playhead", TR_COL.legend) + 3;
+      lx = c.text(lx, ly, "█", TR_COL.crit) + 1;
+      lx = c.text(lx, ly, "critical path", TR_COL.legend) + 3;
+      lx = c.text(lx, ly, "█", TR_SVC.auth) + 1;
+      lx = c.text(lx, ly, "span · colour = service · width = duration", TR_COL.legend);
+    }
+  },
+
+  status(t) {
+    const x = ((t % TR_TOTAL) + TR_TOTAL) % TR_TOTAL;
+    const T = Math.min(TR_MS, (x / TR_SWEEP) * TR_MS);
+    if (x >= TR_SWEEP) return "trace done · 128 ms · 10 spans · critical path gateway → orders → payments (46 ms)";
+    let active = TR_SPANS[0];
+    for (const s of TR_SPANS) if (s.start <= T && T <= s.start + s.dur && s.d >= active.d) active = s;
+    return `t ${T.toFixed(0).padStart(3)} ms · ${active.svc} ${active.name} · ${active.dur} ms${active.crit ? " · critical" : ""}`;
+  },
+};
+DIAGRAMS.push(__diagram__);
+}
+
+const DIAGRAM_MAP = Object.fromEntries(DIAGRAMS.map((d) => [d.slug, d]));
+
 // ═════════════════════════════════════════════════════════════════════════════
 // page logic — DOM terminal, controls, CLI command echo
 // (everything above this line is terminal/stage.mjs + terminal/pieces/*.mjs)
@@ -1772,10 +2487,16 @@ let piece = PIECE_MAP.globe;
 let field = null, stage = null;
 let cols = 0, rows = 0, n = 0, t = 0, frameNo = 0;
 let cellW = 7.8, cellH = 15.6;
-let spans = [], prevCh = [], prevLit = null, prevR = null, prevG = null, prevB = null;
 let paused = false, visible = true;
 
 const screenEl = $("#screen"), viewEl = $("#view"), probeEl = $("#probe");
+const dscreenEl = $("#dscreen"), dviewEl = $("#dview"), dscrollEl = $("#dscroll");
+
+// A terminal surface: one screen's span grid plus a copy of what was last written to it.
+function makeSurface() {
+  return { spans: [], prevCh: [], prevLit: null, prevR: null, prevG: null, prevB: null, cols: 0, rows: 0, n: 0 };
+}
+const surf = makeSurface(), dsurf = makeSurface();
 
 // ── layout & screen ──────────────────────────────────────────────────────────
 function measure() {
@@ -1789,30 +2510,45 @@ function measure() {
   return true;
 }
 
-function buildScreen() {
-  root.style.setProperty("--cols", String(cols));
-  root.style.setProperty("--rows", String(rows));
-  n = cols * rows;
-  spans = new Array(n);
+function buildSurface(s, el, c, r) {
+  const nn = (s.n = c * r);
+  s.cols = c; s.rows = r;
+  s.spans = new Array(nn);
   const frag = document.createDocumentFragment();
-  for (let y = 0; y < rows; y++) {
+  for (let y = 0; y < r; y++) {
     const row = document.createElement("div");
     row.className = "row";
-    for (let x = 0; x < cols; x++) {
-      const s = document.createElement("span");
-      s.className = "c";
-      s.textContent = " ";
-      spans[y * cols + x] = s;
-      row.appendChild(s);
+    for (let x = 0; x < c; x++) {
+      const sp = document.createElement("span");
+      sp.className = "c";
+      sp.textContent = " ";
+      s.spans[y * c + x] = sp;
+      row.appendChild(sp);
     }
     frag.appendChild(row);
   }
-  screenEl.replaceChildren(frag);
-  prevCh = new Array(n).fill("\0");
-  prevLit = new Uint8Array(n).fill(2);
-  prevR = new Uint8Array(n);
-  prevG = new Uint8Array(n);
-  prevB = new Uint8Array(n);
+  el.replaceChildren(frag);
+  s.prevCh = new Array(nn).fill("\0");
+  s.prevLit = new Uint8Array(nn).fill(2);
+  s.prevR = new Uint8Array(nn);
+  s.prevG = new Uint8Array(nn);
+  s.prevB = new Uint8Array(nn);
+}
+
+function blit(s, st) {
+  const { spans, prevCh, prevLit, prevR, prevG, prevB, n: nn } = s;
+  const ch = st.ch, lit = st.lit, cr = st.cr, cg = st.cg, cb = st.cb;
+  for (let i = 0; i < nn; i++) {
+    const l = lit[i], c = ch[i], pl = prevLit[i];
+    const colourChanged = prevR[i] !== cr[i] || prevG[i] !== cg[i] || prevB[i] !== cb[i];
+    if (pl === l && prevCh[i] === c && (l === 0 || !colourChanged)) continue;
+    const sp = spans[i];
+    if (prevCh[i] !== c) sp.textContent = c;
+    if (l) {
+      if (pl !== 1 || colourChanged) sp.style.color = `rgb(${cr[i]},${cg[i]},${cb[i]})`;
+    } else if (pl === 1) sp.style.color = "";
+    prevLit[i] = l; prevCh[i] = c; prevR[i] = cr[i]; prevG[i] = cg[i]; prevB[i] = cb[i];
+  }
 }
 
 function makeStage() {
@@ -1820,7 +2556,7 @@ function makeStage() {
   stage = createStage(cols, rows, 0.5, lk);
   stage.ctx.reduced = reduceMotion;
   screenEl.classList.toggle("braille", lk.style.kind === "braille");
-  if (prevLit) prevLit.fill(2); // force a full repaint on the next paint()
+  if (surf.prevLit) surf.prevLit.fill(2); // force a full repaint on the next paint()
   return lk;
 }
 
@@ -1838,28 +2574,21 @@ function layout(force = false) {
   if (!force && c === cols && rws === rows) return;
   cols = c;
   rows = rws;
-  buildScreen();
+  root.style.setProperty("--cols", String(cols));
+  root.style.setProperty("--rows", String(rows));
+  n = cols * rows;
+  buildSurface(surf, screenEl, cols, rows);
   makeStage();
   paint(0);
   updateStat();
+  layoutDiagrams();
 }
 
 // ── painting ─────────────────────────────────────────────────────────────────
 function paint(dt = 0) {
   if (!stage) return;
   stage.render(field, { ...piece.props, ...state.props }, t, frameNo++, dt);
-  const st = stage.st, ch = st.ch, lit = st.lit, cr = st.cr, cg = st.cg, cb = st.cb;
-  for (let i = 0; i < n; i++) {
-    const l = lit[i], c = ch[i], pl = prevLit[i];
-    const colourChanged = prevR[i] !== cr[i] || prevG[i] !== cg[i] || prevB[i] !== cb[i];
-    if (pl === l && prevCh[i] === c && (l === 0 || !colourChanged)) continue;
-    const sp = spans[i];
-    if (prevCh[i] !== c) sp.textContent = c;
-    if (l) {
-      if (pl !== 1 || colourChanged) sp.style.color = `rgb(${cr[i]},${cg[i]},${cb[i]})`;
-    } else if (pl === 1) sp.style.color = "";
-    prevLit[i] = l; prevCh[i] = c; prevR[i] = cr[i]; prevG[i] = cg[i]; prevB[i] = cb[i];
-  }
+  blit(surf, stage.st);
   updateStatusText();
 }
 
@@ -1897,22 +2626,43 @@ function updateStat() {
 let lastNow = performance.now(), lastPaint = 0, fpsN = 0, fpsAt = performance.now();
 function tick(now) {
   requestAnimationFrame(tick);
-  if (!stage || paused || !visible) { lastNow = now; lastPaint = now; return; }
-  if (now - lastPaint < FRAME_MS) return;
-  const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000));
-  lastNow = now;
-  lastPaint = now;
-  t += dt;
-  const t0 = performance.now();
-  paint(dt);
-  msAvg = msAvg * 0.85 + (performance.now() - t0) * 0.15;
-  fpsN++;
-  if (now - fpsAt >= 500) {
-    fps = (fpsN * 1000) / (now - fpsAt);
-    fpsN = 0;
-    fpsAt = now;
-    updateStat();
-  }
+
+  if (stage && !paused && visible) {
+    if (now - lastPaint >= FRAME_MS) {
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      lastPaint = now;
+      t += dt;
+      const t0 = performance.now();
+      paint(dt);
+      msAvg = msAvg * 0.85 + (performance.now() - t0) * 0.15;
+      fpsN++;
+      if (now - fpsAt >= 500) {
+        fps = (fpsN * 1000) / (now - fpsAt);
+        fpsN = 0;
+        fpsAt = now;
+        updateStat();
+      }
+    }
+  } else { lastNow = now; lastPaint = now; }
+
+  if (dcanvas && !dpaused && dvisible) {
+    if (now - dLastPaint >= FRAME_MS) {
+      const ddt = Math.min(0.1, Math.max(0.001, (now - dLast) / 1000));
+      dLast = now;
+      dLastPaint = now;
+      const t0 = performance.now();
+      drawDiagram(ddt);
+      dMs = dMs * 0.85 + (performance.now() - t0) * 0.15;
+      dFpsN++;
+      if (now - dFpsAt >= 500) {
+        dFps = (dFpsN * 1000) / (now - dFpsAt);
+        dFpsN = 0;
+        dFpsAt = now;
+        updateDStat();
+      }
+    }
+  } else { dLast = now; dLastPaint = now; }
 }
 
 // ── pieces ───────────────────────────────────────────────────────────────────
@@ -2372,19 +3122,127 @@ function bindControls() {
   }
 }
 
+// ── diagrams ─────────────────────────────────────────────────────────────────
+const D_BLURB = {
+  flowchart: "One request, four outcomes. The token walks the branch it really takes and the chart keeps the trail.",
+  architecture: "A checkout call crossing clients, edge, services and data. Each hop's latency lands on the tier where it was spent.",
+  sequence: "An order across six services. Calls draw in, replies come back dashed, the event leaves async.",
+  trace: "A slow request as a waterfall. Bars grow under the playhead; the critical path is amber.",
+};
+
+let diag = DIAGRAMS[0];
+let dcanvas = null, dcols = 0, drows = 0, dtime = 0, dpaused = false, dvisible = true;
+let dFps = 0, dMs = 0, lastD = "";
+let dLast = performance.now(), dLastPaint = 0, dFpsN = 0, dFpsAt = performance.now();
+
+// The diagram grid keeps its own minimum (96 × 28) so a four-tier layout survives a phone;
+// the wrapper scrolls sideways when the column is narrower than that.
+function layoutDiagrams() {
+  const dc = Math.max(cols, 96), dr = Math.max(rows, 28);
+  if (dc === dcols && dr === drows) return;
+  dcols = dc; drows = dr;
+  dviewEl.style.setProperty("--dcols", String(dc));
+  dviewEl.style.setProperty("--drows", String(dr));
+  buildSurface(dsurf, dscreenEl, dc, dr);
+  dcanvas = createCanvas(dc, dr);
+  drawDiagram(0);
+  updateDStat();
+}
+
+function drawDiagram(step = 0) {
+  if (!dcanvas) return;
+  dtime += step;
+  dcanvas.clear();
+  diag.draw(dcanvas, dtime);
+  blit(dsurf, dcanvas.st);
+  const st = diag.status ? diag.status(dtime) : `${diag.slug} · ${diag.duration.toFixed(1)} s loop`;
+  const text = (dscrollEl.scrollWidth > dscrollEl.clientWidth + 1 ? "scroll sideways → · " : "") + st;
+  if (text !== lastD) { lastD = text; $("#dStatus").textContent = text; }
+}
+
+function updateDStat() {
+  const el = $("#dStat");
+  if (dpaused) el.textContent = `paused · ${dcols}×${drows} cells`;
+  else el.textContent = `${dFps ? Math.round(dFps) : "—"} fps · ${dcols}×${drows} cells · ${dMs ? dMs.toFixed(1) : "–"} ms`;
+}
+
+function renderDiagrams() {
+  const host = $("#dlist");
+  host.replaceChildren();
+  for (const d of DIAGRAMS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ditem";
+    b.setAttribute("aria-pressed", String(d.slug === diag.slug));
+    const t = document.createElement("b"); t.textContent = d.name;
+    const s = document.createElement("span"); s.textContent = D_BLURB[d.slug] || d.description;
+    b.append(t, s);
+    b.addEventListener("click", () => selectDiagram(d.slug));
+    host.appendChild(b);
+  }
+}
+
+function selectDiagram(slug) {
+  const next = DIAGRAM_MAP[slug];
+  if (!next) return;
+  diag = next;
+  dtime = reduceMotion ? (next.posterT ?? 0) : 0;
+  dLast = performance.now(); dLastPaint = 0;
+  lastD = "";
+  renderDiagrams();
+  $("#dTitle").textContent = `ascii-globe — ${next.name}`;
+  $("#dCmd").textContent = `npx -y github:exposir/ascii-globe diagram ${next.slug}`;
+  $("#dLine").textContent = next.description;
+  drawDiagram(0);
+  updateDStat();
+}
+
+function stepDiagram(dir) {
+  const i = DIAGRAMS.indexOf(diag);
+  selectDiagram(DIAGRAMS[(i + dir + DIAGRAMS.length) % DIAGRAMS.length].slug);
+}
+
+function syncDPause() {
+  $("#dPauseLabel").textContent = dpaused ? "play" : "pause";
+  $("#dPause").setAttribute("aria-pressed", String(dpaused));
+}
+
+function setDPaused(v) {
+  dpaused = v;
+  syncDPause();
+  dLast = performance.now(); dLastPaint = 0;
+  updateDStat();
+}
+
+function bindDiagram() {
+  dscreenEl.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "n" || e.key === "N") { stepDiagram(1); e.preventDefault(); }
+    else if (e.key === "p" || e.key === "P") { stepDiagram(-1); e.preventDefault(); }
+    else if (e.key === " ") { setDPaused(!dpaused); e.preventDefault(); }
+  });
+  $("#dCopyCmd").addEventListener("click", () => copyText($("#dCmd").textContent, $("#dCopyCmd")));
+  $("#dPause").addEventListener("click", () => setDPaused(!dpaused));
+  $("#dRestart").addEventListener("click", () => { dtime = 0; dLast = performance.now(); dLastPaint = 0; drawDiagram(0); });
+  $("#dAnsi").addEventListener("click", () => copyText(plainFrame(dcanvas.st), $("#dAnsi")));
+}
+
 // ── init ─────────────────────────────────────────────────────────────────────
 function init() {
   field = piece.create();
-  if (reduceMotion) { paused = true; state.paused = true; }
+  if (reduceMotion) { paused = true; state.paused = true; dpaused = true; }
   syncPause();
+  syncDPause();
   layout(true);
   renderPieces();
   renderPieceMeta();
   renderProps();
   renderCmd();
   renderLookUI();
+  selectDiagram(diag.slug);
   bindScreen();
   bindControls();
+  bindDiagram();
   updateStatusText(true);
   updateStat();
 
@@ -2406,6 +3264,12 @@ function init() {
     lastNow = performance.now();
     lastPaint = 0;
   }, { threshold: 0.01 }).observe($("#term"));
+
+  new IntersectionObserver(([e]) => {
+    dvisible = e.isIntersecting;
+    dLast = performance.now();
+    dLastPaint = 0;
+  }, { threshold: 0.01 }).observe($("#dterm"));
 
   requestAnimationFrame(tick);
 }

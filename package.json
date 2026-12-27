@@ -1,7 +1,7 @@
 {
   "name": "ascii-globe",
-  "version": "0.2.0",
-  "description": "AsciiUI in the terminal — a zero-dependency stage and nine ported pieces (globe, starfield, torus knot, terrain, aurora…) in 24-bit ANSI, the script-tag web hero, and a single-file playground page",
+  "version": "0.3.0",
+  "description": "AsciiUI in the terminal — a zero-dependency stage and nine ported pieces (globe, starfield, torus knot, terrain, aurora…) in 24-bit ANSI, four work diagrams (flowchart, architecture, sequence, trace), the script-tag web hero, and a single-file playground page",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -34,7 +34,11 @@
     "braille",
     "raymarching",
     "web-components",
-    "globe"
+    "globe",
+    "diagram",
+    "flowchart",
+    "sequence-diagram",
+    "distributed-tracing"
   ],
   "repository": {
     "type": "git",

@@ -36,13 +36,36 @@ const blocks = files.map((file) => {
   return `// ── terminal/pieces/${file} ${"─".repeat(Math.max(4, 58 - file.length))}\n{\n${body.trim()}\nPIECES.push(__piece__);\n}`;
 });
 
+// ── diagrams: the character canvas + one block per terminal/diagrams/*.mjs ───
+const canvasSrc = read("terminal/diagrams/canvas.mjs");
+if (/^\s*import\s/m.test(canvasSrc)) throw new Error("terminal/diagrams/canvas.mjs: the demo inliner does not handle imports");
+const canvasCode = canvasSrc.replace(/^export\s+/gm, "");
+
+const diagIndex = read("terminal/diagrams/index.mjs");
+const diagFiles = [...diagIndex.matchAll(/from\s+"\.\/([\w.-]+\.mjs)"/g)].map((m) => m[1]);
+if (diagFiles.length === 0) throw new Error("terminal/diagrams/index.mjs: no diagram imports found");
+
+const diagBlocks = diagFiles.map((file) => {
+  const src = read(join("terminal/diagrams", file));
+  if (/^\s*import\s/m.test(src)) throw new Error(`terminal/diagrams/${file}: the demo inliner does not handle imports`);
+  let body = src.replace(/^export\s+default\s+/m, "const __diagram__ = ");
+  if (!body.includes("const __diagram__ =")) throw new Error(`terminal/diagrams/${file}: no default export`);
+  body = body.replace(/^export\s+/gm, "");
+  if (/^\s*export\s/m.test(body)) throw new Error(`terminal/diagrams/${file}: export left behind`);
+  return `// ── terminal/diagrams/${file} ${"─".repeat(Math.max(4, 55 - file.length))}\n{\n${body.trim()}\nDIAGRAMS.push(__diagram__);\n}`;
+});
+
 const engine = [
-  "// Inlined at build time by scripts/build-demo.mjs from terminal/stage.mjs + terminal/pieces/*.mjs.",
-  "// Edit those files, not this copy, then run: npm run demo",
+  "// Inlined at build time by scripts/build-demo.mjs from terminal/stage.mjs + terminal/pieces/*.mjs",
+  "// and terminal/diagrams/*.mjs. Edit those files, not this copy, then run: npm run demo",
   stageCode.trim(),
   "const PIECES = [];",
   ...blocks,
   "const PIECE_MAP = Object.fromEntries(PIECES.map((p) => [p.slug, p]));",
+  canvasCode.trim(),
+  "const DIAGRAMS = [];",
+  ...diagBlocks,
+  "const DIAGRAM_MAP = Object.fromEntries(DIAGRAMS.map((d) => [d.slug, d]));",
 ].join("\n\n");
 
 // ── template ─────────────────────────────────────────────────────────────────
@@ -64,4 +87,4 @@ try {
 }
 
 writeFileSync(join(root, "demo.html"), html);
-console.log(`demo.html ← stage.mjs + ${files.length} pieces (${(Buffer.byteLength(html) / 1024).toFixed(1)} kB)`);
+console.log(`demo.html ← stage.mjs + ${files.length} pieces + ${diagFiles.length} diagrams (${(Buffer.byteLength(html) / 1024).toFixed(1)} kB)`);

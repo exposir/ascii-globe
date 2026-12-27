@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>ascii-globe — playground</title>
-<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces, ten styles, nine presets, palettes, props and the CLI command that reproduces every frame.">
+<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus four work diagrams — flowchart, architecture, sequence, trace — with looks, props and the CLI command that reproduces every frame.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://asciiui.site" crossorigin>
 <style>
@@ -253,6 +253,21 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 .web { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 900px) { .web { grid-template-columns: minmax(0, 1fr); } }
 
+/* ── diagrams ─────────────────────────────────────────────────────────── */
+.dlist { display: grid; gap: 8px; align-content: start; }
+.ditem { display: grid; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 11px 13px 12px; cursor: pointer; }
+.ditem:hover { border-color: var(--line-2); }
+.ditem[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-bg); }
+.ditem b { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.ditem[aria-pressed="true"] b { color: var(--accent); }
+.ditem span { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.ditem[aria-pressed="true"] span { color: var(--soft); }
+.term__scroll { width: 100%; overflow-x: auto; overflow-y: hidden; }
+.term__screen.dscreen { width: calc(var(--dcols) * var(--cw)); height: calc(var(--drows) * var(--ch)); margin: 0; cursor: default; touch-action: pan-x; }
+.dview { position: relative; width: calc(var(--dcols) * var(--cw)); margin-inline: auto; }
+.dbtns { margin-top: 10px; }
+.dunder { margin-top: 12px; max-width: 78ch; }
+
 /* ── footer ───────────────────────────────────────────────────────────── */
 .foot { margin-top: clamp(60px, 8vw, 110px); border-top: 1px solid var(--line); padding: 30px 0 56px; }
 .foot__in { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; align-items: baseline; }
@@ -272,6 +287,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
     <a class="brand" href="#top"><b>ascii-globe</b><i>·</i><span>playground</span></a>
     <div class="nav">
       <a href="#playground">Playground</a>
+      <a href="#diagrams">Diagrams</a>
       <a href="#pieces">Pieces</a>
       <a href="#looks">Looks</a>
       <a href="#engine">Engine</a>
@@ -287,12 +303,12 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 
 <header class="hero wrap">
   <p class="eyebrow">terminal/stage.mjs — running live</p>
-  <h1>Nine AsciiUI pieces, rendered by the terminal stage.</h1>
-  <p class="lede">Everything in the terminal below is drawn by <code>terminal/stage.mjs</code>, the same renderer the <code>ascii-globe</code> CLI uses, running the same nine field functions as the AsciiUI pieces. Switch the piece, change the look, drag the props — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
+  <h1>Nine animations, four diagrams, one terminal stage.</h1>
+  <p class="lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for four work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
   <div class="hero__links">
     <a class="btn btn--accent" href="#playground">Play with the terminal</a>
+    <a class="btn" href="#diagrams">Diagrams that do a job</a>
     <a class="btn" href="https://github.com/exposir/ascii-globe" rel="noopener">Source on GitHub</a>
-    <a class="btn" href="https://exposir.github.io/ascii-globe/">The web hero ↗</a>
   </div>
 </header>
 
@@ -362,6 +378,51 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
           <p class="pbtip">Click the terminal to focus it: <kbd>n</kbd> / <kbd>p</kbd> change piece, <kbd>space</kbd> pauses. Move or drag the pointer inside it to drive the piece. <em>Restart</em> rewinds the piece's own clock; <em>copy ANSI frame</em> puts the current frame on your clipboard as 24-bit ANSI text.</p>
         </div>
       </aside>
+    </div>
+  </div>
+</section>
+
+<section id="diagrams" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Diagrams that do a job</h2>
+      <p>Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and animated to show the flow — the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
+    </div>
+
+    <div class="pgrid">
+      <div>
+        <div class="term" id="dterm">
+          <div class="term__bar">
+            <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term__title" id="dTitle">ascii-globe — diagram</span>
+            <span class="term__stat" id="dStat" aria-hidden="true">—</span>
+          </div>
+          <div class="term__body">
+            <div class="term__scroll" id="dscroll">
+              <div class="term__view dview" id="dview">
+                <div class="term__screen dscreen" id="dscreen" tabindex="0" role="img" aria-label="Live terminal diagram. Press n or p to switch diagram, space to pause, or pick one from the list beside it."></div>
+              </div>
+            </div>
+          </div>
+          <div class="term__status" aria-hidden="true"><span id="dStatus"></span></div>
+        </div>
+
+        <div class="cmd">
+          <span class="cmd__ps" aria-hidden="true">$</span>
+          <code class="cmd__text" id="dCmd"></code>
+          <button class="cmd__copy" id="dCopyCmd" type="button">copy</button>
+        </div>
+
+        <div class="pbtns dbtns">
+          <button class="pbtn" id="dPause" type="button" aria-pressed="false"><span id="dPauseLabel">pause</span> <kbd>space</kbd></button>
+          <button class="pbtn" id="dRestart" type="button">restart</button>
+          <button class="pbtn" id="dAnsi" type="button">copy ANSI frame</button>
+        </div>
+
+        <p class="under__desc dunder" id="dLine"></p>
+      </div>
+
+      <aside class="dlist" id="dlist" aria-label="Diagrams"></aside>
     </div>
   </div>
 </section>
@@ -573,6 +634,9 @@ npx -y github:exposir/ascii-globe torus-knot         <span class="cmt"># any of 
 npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 --preset amber
 npx -y github:exposir/ascii-globe play aurora-ribbon --palette ice --style detailed
 npx -y github:exposir/ascii-globe list               <span class="cmt"># catalogue: defaults and mouse hints</span>
+npx -y github:exposir/ascii-globe diagram flowchart  <span class="cmt"># a work diagram, live</span>
+npx -y github:exposir/ascii-globe diagram trace --cols 100 --t 6
+npx -y github:exposir/ascii-globe diagrams           <span class="cmt"># flowchart · architecture · sequence · trace</span>
 npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put ascii-globe on your PATH</span></code>
 </pre>
     </div>
@@ -580,7 +644,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
     <div class="cli__cols">
       <div class="cli__col">
         <h3>keys</h3>
-        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
+        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset — or next / previous diagram. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
       </div>
       <div class="cli__col">
         <h3>flags</h3>
@@ -588,7 +652,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
       </div>
       <div class="cli__col">
         <h3>other commands</h3>
-        <p><code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
+        <p><code>diagram [name]</code> plays a work diagram and <code>diagrams</code> lists them. <code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the piece catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
       </div>
     </div>
   </div>
@@ -623,7 +687,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both.</p>
+    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers.</p>
     <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/">hero</a></p>
   </div>
 </footer>
@@ -733,10 +797,16 @@ let piece = PIECE_MAP.globe;
 let field = null, stage = null;
 let cols = 0, rows = 0, n = 0, t = 0, frameNo = 0;
 let cellW = 7.8, cellH = 15.6;
-let spans = [], prevCh = [], prevLit = null, prevR = null, prevG = null, prevB = null;
 let paused = false, visible = true;
 
 const screenEl = $("#screen"), viewEl = $("#view"), probeEl = $("#probe");
+const dscreenEl = $("#dscreen"), dviewEl = $("#dview"), dscrollEl = $("#dscroll");
+
+// A terminal surface: one screen's span grid plus a copy of what was last written to it.
+function makeSurface() {
+  return { spans: [], prevCh: [], prevLit: null, prevR: null, prevG: null, prevB: null, cols: 0, rows: 0, n: 0 };
+}
+const surf = makeSurface(), dsurf = makeSurface();
 
 // ── layout & screen ──────────────────────────────────────────────────────────
 function measure() {
@@ -750,30 +820,45 @@ function measure() {
   return true;
 }
 
-function buildScreen() {
-  root.style.setProperty("--cols", String(cols));
-  root.style.setProperty("--rows", String(rows));
-  n = cols * rows;
-  spans = new Array(n);
+function buildSurface(s, el, c, r) {
+  const nn = (s.n = c * r);
+  s.cols = c; s.rows = r;
+  s.spans = new Array(nn);
   const frag = document.createDocumentFragment();
-  for (let y = 0; y < rows; y++) {
+  for (let y = 0; y < r; y++) {
     const row = document.createElement("div");
     row.className = "row";
-    for (let x = 0; x < cols; x++) {
-      const s = document.createElement("span");
-      s.className = "c";
-      s.textContent = " ";
-      spans[y * cols + x] = s;
-      row.appendChild(s);
+    for (let x = 0; x < c; x++) {
+      const sp = document.createElement("span");
+      sp.className = "c";
+      sp.textContent = " ";
+      s.spans[y * c + x] = sp;
+      row.appendChild(sp);
     }
     frag.appendChild(row);
   }
-  screenEl.replaceChildren(frag);
-  prevCh = new Array(n).fill("\0");
-  prevLit = new Uint8Array(n).fill(2);
-  prevR = new Uint8Array(n);
-  prevG = new Uint8Array(n);
-  prevB = new Uint8Array(n);
+  el.replaceChildren(frag);
+  s.prevCh = new Array(nn).fill("\0");
+  s.prevLit = new Uint8Array(nn).fill(2);
+  s.prevR = new Uint8Array(nn);
+  s.prevG = new Uint8Array(nn);
+  s.prevB = new Uint8Array(nn);
+}
+
+function blit(s, st) {
+  const { spans, prevCh, prevLit, prevR, prevG, prevB, n: nn } = s;
+  const ch = st.ch, lit = st.lit, cr = st.cr, cg = st.cg, cb = st.cb;
+  for (let i = 0; i < nn; i++) {
+    const l = lit[i], c = ch[i], pl = prevLit[i];
+    const colourChanged = prevR[i] !== cr[i] || prevG[i] !== cg[i] || prevB[i] !== cb[i];
+    if (pl === l && prevCh[i] === c && (l === 0 || !colourChanged)) continue;
+    const sp = spans[i];
+    if (prevCh[i] !== c) sp.textContent = c;
+    if (l) {
+      if (pl !== 1 || colourChanged) sp.style.color = `rgb(${cr[i]},${cg[i]},${cb[i]})`;
+    } else if (pl === 1) sp.style.color = "";
+    prevLit[i] = l; prevCh[i] = c; prevR[i] = cr[i]; prevG[i] = cg[i]; prevB[i] = cb[i];
+  }
 }
 
 function makeStage() {
@@ -781,7 +866,7 @@ function makeStage() {
   stage = createStage(cols, rows, 0.5, lk);
   stage.ctx.reduced = reduceMotion;
   screenEl.classList.toggle("braille", lk.style.kind === "braille");
-  if (prevLit) prevLit.fill(2); // force a full repaint on the next paint()
+  if (surf.prevLit) surf.prevLit.fill(2); // force a full repaint on the next paint()
   return lk;
 }
 
@@ -799,28 +884,21 @@ function layout(force = false) {
   if (!force && c === cols && rws === rows) return;
   cols = c;
   rows = rws;
-  buildScreen();
+  root.style.setProperty("--cols", String(cols));
+  root.style.setProperty("--rows", String(rows));
+  n = cols * rows;
+  buildSurface(surf, screenEl, cols, rows);
   makeStage();
   paint(0);
   updateStat();
+  layoutDiagrams();
 }
 
 // ── painting ─────────────────────────────────────────────────────────────────
 function paint(dt = 0) {
   if (!stage) return;
   stage.render(field, { ...piece.props, ...state.props }, t, frameNo++, dt);
-  const st = stage.st, ch = st.ch, lit = st.lit, cr = st.cr, cg = st.cg, cb = st.cb;
-  for (let i = 0; i < n; i++) {
-    const l = lit[i], c = ch[i], pl = prevLit[i];
-    const colourChanged = prevR[i] !== cr[i] || prevG[i] !== cg[i] || prevB[i] !== cb[i];
-    if (pl === l && prevCh[i] === c && (l === 0 || !colourChanged)) continue;
-    const sp = spans[i];
-    if (prevCh[i] !== c) sp.textContent = c;
-    if (l) {
-      if (pl !== 1 || colourChanged) sp.style.color = `rgb(${cr[i]},${cg[i]},${cb[i]})`;
-    } else if (pl === 1) sp.style.color = "";
-    prevLit[i] = l; prevCh[i] = c; prevR[i] = cr[i]; prevG[i] = cg[i]; prevB[i] = cb[i];
-  }
+  blit(surf, stage.st);
   updateStatusText();
 }
 
@@ -858,22 +936,43 @@ function updateStat() {
 let lastNow = performance.now(), lastPaint = 0, fpsN = 0, fpsAt = performance.now();
 function tick(now) {
   requestAnimationFrame(tick);
-  if (!stage || paused || !visible) { lastNow = now; lastPaint = now; return; }
-  if (now - lastPaint < FRAME_MS) return;
-  const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000));
-  lastNow = now;
-  lastPaint = now;
-  t += dt;
-  const t0 = performance.now();
-  paint(dt);
-  msAvg = msAvg * 0.85 + (performance.now() - t0) * 0.15;
-  fpsN++;
-  if (now - fpsAt >= 500) {
-    fps = (fpsN * 1000) / (now - fpsAt);
-    fpsN = 0;
-    fpsAt = now;
-    updateStat();
-  }
+
+  if (stage && !paused && visible) {
+    if (now - lastPaint >= FRAME_MS) {
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      lastPaint = now;
+      t += dt;
+      const t0 = performance.now();
+      paint(dt);
+      msAvg = msAvg * 0.85 + (performance.now() - t0) * 0.15;
+      fpsN++;
+      if (now - fpsAt >= 500) {
+        fps = (fpsN * 1000) / (now - fpsAt);
+        fpsN = 0;
+        fpsAt = now;
+        updateStat();
+      }
+    }
+  } else { lastNow = now; lastPaint = now; }
+
+  if (dcanvas && !dpaused && dvisible) {
+    if (now - dLastPaint >= FRAME_MS) {
+      const ddt = Math.min(0.1, Math.max(0.001, (now - dLast) / 1000));
+      dLast = now;
+      dLastPaint = now;
+      const t0 = performance.now();
+      drawDiagram(ddt);
+      dMs = dMs * 0.85 + (performance.now() - t0) * 0.15;
+      dFpsN++;
+      if (now - dFpsAt >= 500) {
+        dFps = (dFpsN * 1000) / (now - dFpsAt);
+        dFpsN = 0;
+        dFpsAt = now;
+        updateDStat();
+      }
+    }
+  } else { dLast = now; dLastPaint = now; }
 }
 
 // ── pieces ───────────────────────────────────────────────────────────────────
@@ -1333,19 +1432,127 @@ function bindControls() {
   }
 }
 
+// ── diagrams ─────────────────────────────────────────────────────────────────
+const D_BLURB = {
+  flowchart: "One request, four outcomes. The token walks the branch it really takes and the chart keeps the trail.",
+  architecture: "A checkout call crossing clients, edge, services and data. Each hop's latency lands on the tier where it was spent.",
+  sequence: "An order across six services. Calls draw in, replies come back dashed, the event leaves async.",
+  trace: "A slow request as a waterfall. Bars grow under the playhead; the critical path is amber.",
+};
+
+let diag = DIAGRAMS[0];
+let dcanvas = null, dcols = 0, drows = 0, dtime = 0, dpaused = false, dvisible = true;
+let dFps = 0, dMs = 0, lastD = "";
+let dLast = performance.now(), dLastPaint = 0, dFpsN = 0, dFpsAt = performance.now();
+
+// The diagram grid keeps its own minimum (96 × 28) so a four-tier layout survives a phone;
+// the wrapper scrolls sideways when the column is narrower than that.
+function layoutDiagrams() {
+  const dc = Math.max(cols, 96), dr = Math.max(rows, 28);
+  if (dc === dcols && dr === drows) return;
+  dcols = dc; drows = dr;
+  dviewEl.style.setProperty("--dcols", String(dc));
+  dviewEl.style.setProperty("--drows", String(dr));
+  buildSurface(dsurf, dscreenEl, dc, dr);
+  dcanvas = createCanvas(dc, dr);
+  drawDiagram(0);
+  updateDStat();
+}
+
+function drawDiagram(step = 0) {
+  if (!dcanvas) return;
+  dtime += step;
+  dcanvas.clear();
+  diag.draw(dcanvas, dtime);
+  blit(dsurf, dcanvas.st);
+  const st = diag.status ? diag.status(dtime) : `${diag.slug} · ${diag.duration.toFixed(1)} s loop`;
+  const text = (dscrollEl.scrollWidth > dscrollEl.clientWidth + 1 ? "scroll sideways → · " : "") + st;
+  if (text !== lastD) { lastD = text; $("#dStatus").textContent = text; }
+}
+
+function updateDStat() {
+  const el = $("#dStat");
+  if (dpaused) el.textContent = `paused · ${dcols}×${drows} cells`;
+  else el.textContent = `${dFps ? Math.round(dFps) : "—"} fps · ${dcols}×${drows} cells · ${dMs ? dMs.toFixed(1) : "–"} ms`;
+}
+
+function renderDiagrams() {
+  const host = $("#dlist");
+  host.replaceChildren();
+  for (const d of DIAGRAMS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ditem";
+    b.setAttribute("aria-pressed", String(d.slug === diag.slug));
+    const t = document.createElement("b"); t.textContent = d.name;
+    const s = document.createElement("span"); s.textContent = D_BLURB[d.slug] || d.description;
+    b.append(t, s);
+    b.addEventListener("click", () => selectDiagram(d.slug));
+    host.appendChild(b);
+  }
+}
+
+function selectDiagram(slug) {
+  const next = DIAGRAM_MAP[slug];
+  if (!next) return;
+  diag = next;
+  dtime = reduceMotion ? (next.posterT ?? 0) : 0;
+  dLast = performance.now(); dLastPaint = 0;
+  lastD = "";
+  renderDiagrams();
+  $("#dTitle").textContent = `ascii-globe — ${next.name}`;
+  $("#dCmd").textContent = `npx -y github:exposir/ascii-globe diagram ${next.slug}`;
+  $("#dLine").textContent = next.description;
+  drawDiagram(0);
+  updateDStat();
+}
+
+function stepDiagram(dir) {
+  const i = DIAGRAMS.indexOf(diag);
+  selectDiagram(DIAGRAMS[(i + dir + DIAGRAMS.length) % DIAGRAMS.length].slug);
+}
+
+function syncDPause() {
+  $("#dPauseLabel").textContent = dpaused ? "play" : "pause";
+  $("#dPause").setAttribute("aria-pressed", String(dpaused));
+}
+
+function setDPaused(v) {
+  dpaused = v;
+  syncDPause();
+  dLast = performance.now(); dLastPaint = 0;
+  updateDStat();
+}
+
+function bindDiagram() {
+  dscreenEl.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "n" || e.key === "N") { stepDiagram(1); e.preventDefault(); }
+    else if (e.key === "p" || e.key === "P") { stepDiagram(-1); e.preventDefault(); }
+    else if (e.key === " ") { setDPaused(!dpaused); e.preventDefault(); }
+  });
+  $("#dCopyCmd").addEventListener("click", () => copyText($("#dCmd").textContent, $("#dCopyCmd")));
+  $("#dPause").addEventListener("click", () => setDPaused(!dpaused));
+  $("#dRestart").addEventListener("click", () => { dtime = 0; dLast = performance.now(); dLastPaint = 0; drawDiagram(0); });
+  $("#dAnsi").addEventListener("click", () => copyText(plainFrame(dcanvas.st), $("#dAnsi")));
+}
+
 // ── init ─────────────────────────────────────────────────────────────────────
 function init() {
   field = piece.create();
-  if (reduceMotion) { paused = true; state.paused = true; }
+  if (reduceMotion) { paused = true; state.paused = true; dpaused = true; }
   syncPause();
+  syncDPause();
   layout(true);
   renderPieces();
   renderPieceMeta();
   renderProps();
   renderCmd();
   renderLookUI();
+  selectDiagram(diag.slug);
   bindScreen();
   bindControls();
+  bindDiagram();
   updateStatusText(true);
   updateStat();
 
@@ -1367,6 +1574,12 @@ function init() {
     lastNow = performance.now();
     lastPaint = 0;
   }, { threshold: 0.01 }).observe($("#term"));
+
+  new IntersectionObserver(([e]) => {
+    dvisible = e.isIntersecting;
+    dLast = performance.now();
+    dLastPaint = 0;
+  }, { threshold: 0.01 }).observe($("#dterm"));
 
   requestAnimationFrame(tick);
 }

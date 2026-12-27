@@ -4,6 +4,8 @@
 //
 //   ascii-globe [play] [piece]        interactive, drag / hover with the mouse
 //   ascii-globe frame [piece]         print one ANSI frame and exit
+//   ascii-globe diagram [name]        interactive work diagram (flowchart, architecture, sequence, trace)
+//   ascii-globe diagrams              list the diagrams
 //   ascii-globe list                  list the pieces
 //   ascii-globe web [dir]             copy the web hero (index.html + favicon.svg) into dir
 //   ascii-globe skill [install [dir]] print / install the bundled agent skill
@@ -15,6 +17,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStage, resolveLook, newPrev, diffFrame, plainFrame } from "./stage.mjs";
 import { PIECES, PIECE_MAP } from "./pieces/index.mjs";
+import { createCanvas } from "./diagrams/canvas.mjs";
+import { DIAGRAMS, DIAGRAM_MAP } from "./diagrams/index.mjs";
 
 let VERSION = "0.2.0";
 try { VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || VERSION; } catch {}
@@ -37,6 +41,8 @@ const HELP = `ascii-globe ${VERSION} — AsciiUI animations in the terminal
 Usage
   ascii-globe [play] [piece] [options]      interactive (piece defaults to globe)
   ascii-globe frame [piece] [options]       print one ANSI frame and exit
+  ascii-globe diagram [name] [options]      interactive work diagram (flowchart | architecture | sequence | trace)
+  ascii-globe diagrams                      list the diagrams
   ascii-globe list                          list the pieces
   ascii-globe web [dir]                     copy the web hero (index.html + favicon.svg) into dir (default .)
   ascii-globe skill                         print the path of the bundled agent skill
@@ -46,6 +52,13 @@ Usage
 Pieces
   globe  starfield  matrix-rain  pulse-wave  torus-knot
   terrain-wave  aurora-ribbon  solar-eclipse  orbit-loader
+
+Diagrams — drawings with a job, laid out from data and animated to show the flow
+  flowchart      a request walking a decision flow — four runs, four outcomes
+  architecture   a checkout request through clients → edge → services → data
+  sequence       an order call across six services, message by message
+  trace          a 128 ms request as a distributed trace waterfall
+  diagram options: --cols --rows --t <sec> --still --frame  (same meaning as for pieces)
 
 Look
   --preset <name>         signal | mono | oldMonitor | amber | digitalRain | halftone | trueColour | brickMosaic | specimen
@@ -72,7 +85,7 @@ Playback
 
 Keys (interactive)
   mouse drag / hover      drag to spin the globe and the knot, steer the stars, raise terrain, lean the wave
-  n / p                   next / previous piece (look flags stay, piece props reset)
+  n / p                   next / previous piece (look flags stay, piece props reset); in a diagram, next / previous diagram
   space                   pause / play
   q or Ctrl+C             quit
 `;
@@ -156,6 +169,20 @@ function cmdList() {
   console.log(`  ${"slug".padEnd(cs)}  ${"preset".padEnd(cp)}  ${"style".padEnd(cst)}  ${"mouse".padEnd(cm)}  what it is`);
   for (const r of rows) console.log(`  ${r.slug.padEnd(cs)}  ${r.preset.padEnd(cp)}  ${r.style.padEnd(cst)}  ${r.mouse.padEnd(cm)}  ${r.desc}`);
   console.log(`\n  ascii-globe play <piece>        interactive\n  ascii-globe frame <piece> --cols 100   one ANSI frame\n  ascii-globe <piece> --preset amber --style detailed --palette ice --colour '#ffcc00'`);
+}
+
+/** ascii-globe diagrams — the work diagrams. */
+function cmdDiagrams() {
+  const rows = DIAGRAMS.map((d) => ({
+    slug: d.slug, size: `${d.minCols}×${d.minRows}`, loop: `${d.duration.toFixed(1)}s`, desc: d.description,
+  }));
+  const w = (k) => Math.max(...rows.map((r) => r[k].length), k.length);
+  const cs = w("slug"), csz = w("size"), cl = w("loop");
+  console.log(`Diagrams — ${DIAGRAMS.length} drawings the terminal is pretty good at\n`);
+  console.log(`  ${"slug".padEnd(cs)}  ${"min".padEnd(csz)}  ${"loop".padEnd(cl)}  what it shows`);
+  for (const r of rows) console.log(`  ${r.slug.padEnd(cs)}  ${r.size.padEnd(csz)}  ${r.loop.padEnd(cl)}  ${r.desc}`);
+  console.log(`\n  ascii-globe diagram <name>                          play it (n/p switches, space pauses)`);
+  console.log(`  ascii-globe diagram <name> --cols 100 --t 4.9       one ANSI frame at time t`);
 }
 
 /** ascii-globe web [dir] — copy the script-tag hero into a project. */
@@ -323,6 +350,137 @@ function runInteractive(piece, look, props, opt) {
   }, interval);
 }
 
+// ── diagrams: interactive + single frame ─────────────────────────────────────
+
+/** Draw one frame of a diagram; if the canvas is smaller than the layout needs, say so. */
+function drawDiagramFrame(canvas, diagram, t) {
+  canvas.clear();
+  if (canvas.cols < diagram.minCols || canvas.rows < diagram.minRows) {
+    const l1 = `${diagram.name} needs ${diagram.minCols} × ${diagram.minRows} cells — the canvas is ${canvas.cols} × ${canvas.rows}`;
+    const l2 = "widen the window (or --cols / --rows) and try again";
+    canvas.text(Math.max(0, Math.floor((canvas.cols - l1.length) / 2)), Math.floor(canvas.rows / 2) - 1, l1, "#f6c21c");
+    canvas.text(Math.max(0, Math.floor((canvas.cols - l2.length) / 2)), Math.floor(canvas.rows / 2) + 1, l2, "#8a8574");
+    return;
+  }
+  diagram.draw(canvas, t);
+}
+
+/** One ANSI frame of a diagram at time t. */
+function diagramFrameOutput(diagram, opt) {
+  const cols = opt.cols || Math.min(Number(process.env.COLUMNS) || 120, 200);
+  const rows = opt.rows || Math.max(1, Math.round((cols * opt.aspect) / (16 / 9)));
+  const canvas = createCanvas(cols, rows);
+  drawDiagramFrame(canvas, diagram, opt.t ?? diagram.posterT ?? 0);
+  return plainFrame(canvas.st);
+}
+
+function runDiagram(diagram, opt) {
+  const out = process.stdout, stdin = process.stdin;
+  let cur = diagram;
+  let cols = 0, rows = 0, canvas = null, prev = null, t = 0, paused = opt.still, last = performance.now(), lastStatus = "";
+
+  function sizeUp() {
+    const termCols = out.columns || 120, termRows = out.rows || 36;
+    const c = Math.max(20, Math.min(opt.cols || termCols - 1, termCols - 1));
+    const r = Math.max(8, termRows - 1); // last line = status
+    if (canvas && cols === c && rows === r) return false;
+    cols = c; rows = r;
+    canvas = createCanvas(cols, rows);
+    prev = newPrev(canvas.st);
+    lastStatus = "";
+    out.write("\x1b[0m\x1b[2J\x1b[H");
+    return true;
+  }
+
+  function status() {
+    const row = rows + 1;
+    let text;
+    if (paused) text = " paused — space play · n/p diagram · q quit ";
+    else {
+      const s = cur.status ? cur.status(t) : "";
+      text = ` ${cur.slug}${s ? " · " + s : ""} · n/p · space · q `;
+    }
+    const s = `\x1b[${row};1H\x1b[2K\x1b[38;2;120;116;108m${text}\x1b[0m`;
+    if (s !== lastStatus) { out.write(s); lastStatus = s; }
+  }
+
+  function paint(dt = 0) {
+    drawDiagramFrame(canvas, cur, t);
+    out.write(diffFrame(canvas.st, prev));
+    status();
+  }
+
+  function quit(code = 0) {
+    clearInterval(timer);
+    out.write("\x1b[0m\x1b[?25h\x1b[?1049l");
+    if (stdin.isTTY) { try { stdin.setRawMode(false); } catch {} }
+    process.exit(code);
+  }
+
+  function load(next) {
+    cur = next;
+    t = opt.t ?? (opt.still ? next.posterT ?? 0 : 0);
+    last = performance.now();
+    prev = newPrev(canvas.st); // full repaint
+    out.write(`\x1b]0;ascii-globe — ${next.name}\x07`);
+    paint(0);
+  }
+
+  let inbuf = "";
+  function onData(chunk) {
+    inbuf += chunk.toString("utf8");
+    while (inbuf.length) {
+      if (inbuf[0] === "\x1b") {
+        const m = /^\x1b\[[0-9;?]*[A-Za-z~]/.exec(inbuf) || /^\x1b[\s\S]/.exec(inbuf);
+        if (!m) return;
+        inbuf = inbuf.slice(m[0].length);
+        continue;
+      }
+      const ch = inbuf[0]; inbuf = inbuf.slice(1);
+      if (ch === "q" || ch === "Q" || ch === "\x03" || ch === "\x04") return quit(0);
+      if (ch === " ") { paused = !paused; last = performance.now(); paint(0); }
+      if (ch === "n" || ch === "N" || ch === "p" || ch === "P") {
+        const i = DIAGRAMS.indexOf(cur), dir = ch === "n" || ch === "N" ? 1 : -1;
+        load(DIAGRAMS[(i + dir + DIAGRAMS.length) % DIAGRAMS.length]);
+      }
+    }
+  }
+
+  out.write("\x1b[?1049h\x1b[?25l");
+  sizeUp();
+  load(cur);
+
+  if (stdin.isTTY) { stdin.setRawMode(true); }
+  stdin.resume();
+  stdin.on("data", onData);
+  out.on("resize", () => { sizeUp(); paint(0); });
+  process.on("SIGTERM", () => quit(0));
+  process.on("SIGINT", () => quit(0));
+
+  const interval = Math.max(8, Math.round(1000 / Math.max(1, opt.fps)));
+  var timer = setInterval(() => {
+    if (paused) return;
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    t += dt;
+    paint(dt);
+  }, interval);
+}
+
+function cmdDiagram(args) {
+  const opt = parseArgs(args);
+  if (opt.help) { process.stdout.write(HELP); return; }
+  const name = opt.piece || DIAGRAMS[0].slug;
+  const diagram = DIAGRAM_MAP[name];
+  if (!diagram) { console.error(`ascii-globe: unknown diagram "${name}". Try: ascii-globe diagrams`); process.exit(2); }
+  if (opt.frame || !process.stdout.isTTY) {
+    process.stdout.write(diagramFrameOutput(diagram, opt));
+    return;
+  }
+  runDiagram(diagram, opt);
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 
 function main() {
@@ -330,6 +488,8 @@ function main() {
   if (raw[0] === "web") return cmdWeb(raw.slice(1));
   if (raw[0] === "skill") return cmdSkill(raw.slice(1));
   if (raw[0] === "list") return cmdList();
+  if (raw[0] === "diagrams") return cmdDiagrams();
+  if (raw[0] === "diagram") return cmdDiagram(raw.slice(1));
   if (raw[0] === "version" || raw[0] === "--version" || raw[0] === "-v") { console.log(VERSION); return; }
 
   let cmd = "play", rest = raw;
