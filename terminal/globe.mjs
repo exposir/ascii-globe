@@ -264,8 +264,9 @@ function runInteractive(piece, look, props, opt) {
   let insideTimer = 0;
   function mouse(b, x, y, up) {
     if (b & 64) return; // wheel
-    const p = stage.ctx.pointer;
-    p.x = x - 1; p.y = y - 1; p.inside = true;
+    // pointer is in field units: braille fields sample 2 × 4 per cell, so x/y scale with ctx.cols / ctx.rows
+    const p = stage.ctx.pointer, sx = stage.ctx.cols / stage.st.cols, sy = stage.ctx.rows / stage.st.rows;
+    p.x = (x - 1) * sx; p.y = (y - 1) * sy; p.inside = true;
     clearTimeout(insideTimer);
     insideTimer = setTimeout(() => { if (stage) stage.ctx.pointer.inside = false; }, 900);
     if (up || b === 3 || b === 35) p.down = false;

@@ -1,7 +1,7 @@
 {
   "name": "ascii-globe",
   "version": "0.2.0",
-  "description": "AsciiUI in the terminal — a zero-dependency stage and nine ported pieces (globe, starfield, torus knot, terrain, aurora…) in 24-bit ANSI, plus the script-tag web hero",
+  "description": "AsciiUI in the terminal — a zero-dependency stage and nine ported pieces (globe, starfield, torus knot, terrain, aurora…) in 24-bit ANSI, the script-tag web hero, and a single-file playground page",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -10,8 +10,10 @@
   "files": [
     "index.html",
     "favicon.svg",
+    "demo.html",
     "terminal",
     "skills",
+    "scripts",
     "docs",
     "README.md",
     "LICENSE"
@@ -21,7 +23,8 @@
   },
   "scripts": {
     "start": "node terminal/globe.mjs",
-    "list": "node terminal/globe.mjs list"
+    "list": "node terminal/globe.mjs list",
+    "demo": "node scripts/build-demo.mjs"
   },
   "keywords": [
     "ascii-art",

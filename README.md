@@ -2,7 +2,7 @@
 
 AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, props)` function into 24-bit ANSI glyphs, nine pieces ported from [AsciiUI](https://asciiui.site) — globe, starfield, matrix rain, pulse wave, torus knot, terrain, aurora, solar eclipse, orbit loader — and the script-tag web hero that started it.
 
-**Live:** <https://exposir.github.io/ascii-globe/> · MIT · Node 18+ · no dependencies
+**Live:** [the hero](https://exposir.github.io/ascii-globe/) · [the playground](https://exposir.github.io/ascii-globe/demo.html) · MIT · Node 18+ · no dependencies
 
 ![the web hero: One globe, eight cities](docs/preview-web.png)
 
@@ -15,6 +15,20 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 | **Pieces** | `terminal/pieces/` | nine AsciiUI animations, one field function each, maths ported 1:1 |
 | **CLI** | `ascii-globe` | `play`, `frame`, `list`, `web`, `skill`; runs straight from GitHub with `npx` |
 | **Skill** | `skills/ascii-globe/SKILL.md` | a coding-agent skill: routes, snippets, props, checks |
+| **Playground** | `demo.html` | single-file page that runs the stage and the nine pieces live in the browser; built by `npm run demo` |
+
+## Playground
+
+![the playground: the terminal stage running the torus knot, with piece, look and prop controls beside it](docs/preview-demo.png)
+
+<https://exposir.github.io/ascii-globe/demo.html> runs `terminal/stage.mjs` and the nine pieces in the browser — one `<script type="module">` with both inlined, no runtime dependency on AsciiUI. It is not a recording: every frame is the stage's own output, painted into a grid of spans instead of ANSI.
+
+- switch piece, preset, style, palette, outlines, vignette, flat colour, or any custom ramp and colour stops — the picture and the look summary change with them
+- every piece exposes the props its field reads (sliders, switches, colours, the loader's `progress`), plus `n` / `p` / `space` and drag / hover on the screen itself
+- the CLI command that reproduces the current frame is printed under the terminal and updates as you go; *copy ANSI frame* puts the exact `frame` output on your clipboard
+- the clock, frame counter and params are the stage's, so `frame` at the same `--t` prints the same bytes
+
+`node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs` and `scripts/demo/template.html` — edit those, not the built file.
 
 ## Web
 
@@ -192,6 +206,9 @@ ascii-globe skill install ~/.codex/skills     # or wherever your agent looks for
 
 ```
 index.html                  the web hero
+demo.html                   the playground page (built: stage + pieces inlined)
+scripts/build-demo.mjs      builds demo.html from the template and terminal/
+scripts/demo/template.html  the playground page: markup, styles, controls
 favicon.svg
 terminal/stage.mjs          the stage: field → glyphs (ramps, braille, sparse, Sobel, vignette, palettes, presets)
 terminal/pieces/*.mjs       nine pieces, one field function each

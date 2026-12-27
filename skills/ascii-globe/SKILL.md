@@ -10,7 +10,7 @@ AsciiUI 的动画，两条落地路线：
 - 网页：`<script type="module" src="https://asciiui.site/v1/asciiui.js">` + `<ascii-piece name="globe">`，无构建、无依赖。AsciiUI 官方 100+ 个 animation 都是这个标签，换 `name` 即可。
 - 终端：`ascii-globe` CLI（Node 18+，零依赖）——一个通用 stage（field → 字符/颜色）+ 9 个移植的 piece（每个都是官方 piece 的 field 函数 1:1 移植），24 位真彩 ANSI。
 
-仓库：https://github.com/exposir/ascii-globe　在线版：https://exposir.github.io/ascii-globe/
+仓库：https://github.com/exposir/ascii-globe　网页 hero：https://exposir.github.io/ascii-globe/　试玩页（浏览器里实时跑终端 stage）：https://exposir.github.io/ascii-globe/demo.html
 上游：https://asciiui.site　（每个 piece 的文档：`https://asciiui.site/animations/<slug>`）
 
 ## 选路线
@@ -19,7 +19,7 @@ AsciiUI 的动画，两条落地路线：
 | --- | --- |
 | 网页 hero / 背景动画 | A. 网页 |
 | 终端里跑、出单帧、管道 / 截图、换字符风格 / 配色 / preset | B. 终端 |
-| 先看一眼 | https://exposir.github.io/ascii-globe/ |
+| 先看一眼 / 试参数 | https://exposir.github.io/ascii-globe/demo.html（浏览器里实时跑终端 stage：切 piece、外观、参数，并给出等价 CLI 命令）；网页 hero 效果看 https://exposir.github.io/ascii-globe/ |
 
 ## A. 网页 — script 标签（零依赖）
 

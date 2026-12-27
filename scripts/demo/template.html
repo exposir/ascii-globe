@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ascii-globe — playground</title>
+<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces, ten styles, nine presets, palettes, props and the CLI command that reproduces every frame.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://asciiui.site" crossorigin>
+<style>
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("https://asciiui.site/v1/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  --bg: #060607; --panel: #0d0d10; --panel-2: #15151a; --line: #1e1d22; --line-2: #2b2a31;
+  --ink: #f2efe7; --soft: #c4beaf; --dim: #837e70; --faint: #56534a;
+  --accent: #f6c21c; --accent-ink: #171204; --accent-line: #7a641d; --accent-bg: #1a1608;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --braille: "Apple Braille", "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Noto Sans Symbols", "FreeMono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans", sans-serif;
+  --fs: 13px;
+  --cw: 7.8px; --ch: 15.6px; --cols: 100; --rows: 30;
+  --wide: 1240px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+img { display: block; max-width: 100%; height: auto; }
+button, input, select { font: inherit; color: inherit; }
+code, pre, kbd { font-family: var(--mono); }
+::selection { background: rgba(246, 194, 28, .22); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.wrap { width: min(100% - 40px, var(--wide)); margin-inline: auto; }
+@media (max-width: 640px) { .wrap { width: min(100% - 24px, var(--wide)); } }
+
+/* ── top bar ──────────────────────────────────────────────────────────── */
+.top { position: sticky; top: 0; z-index: 40; background: rgba(6, 6, 7, .84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.top__in { display: flex; align-items: center; gap: 26px; height: 54px; }
+.brand { font-family: var(--mono); font-size: 13.5px; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; display: inline-flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.brand b { font-weight: 600; }
+.brand i { font-style: normal; color: var(--accent); }
+.nav { display: flex; gap: 20px; }
+.nav a { text-decoration: none; color: var(--soft); font-size: 13.5px; }
+.nav a:hover { color: var(--ink); }
+.top__sp { flex: 1; }
+.gh { font-family: var(--mono); font-size: 12px; color: var(--soft); text-decoration: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 9px; white-space: nowrap; }
+.gh:hover { border-color: var(--dim); color: var(--ink); }
+@media (max-width: 860px) { .nav { display: none; } }
+
+/* ── hero ─────────────────────────────────────────────────────────────── */
+.hero { padding: clamp(52px, 8vw, 104px) 0 clamp(30px, 4.5vw, 52px); }
+.eyebrow { font-family: var(--mono); font-size: 12px; color: var(--accent); margin: 0 0 24px; letter-spacing: .01em; }
+.hero h1 { font-size: clamp(34px, 5.2vw, 66px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 26px; max-width: 18ch; }
+.hero h1 em { font-style: normal; color: var(--dim); }
+.lede { font-size: clamp(16px, 1.35vw, 18px); line-height: 1.62; color: var(--soft); max-width: 64ch; margin: 0 0 30px; }
+.lede code { font-size: .86em; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+.hero__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border: 1px solid var(--line-2); border-radius: 7px; text-decoration: none; font-size: 14px; color: var(--ink); }
+.btn:hover { border-color: var(--dim); background: var(--panel); }
+.btn--accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn--accent:hover { background: #ffd23f; border-color: #ffd23f; }
+
+/* ── sections ─────────────────────────────────────────────────────────── */
+.section { padding-top: clamp(54px, 7vw, 92px); scroll-margin-top: 60px; }
+#playground { scroll-margin-top: 70px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 62ch); gap: 6px 44px; align-items: baseline; margin-bottom: 26px; }
+.sec-head h2 { margin: 0; font-size: clamp(23px, 2.5vw, 32px); line-height: 1.12; letter-spacing: -0.025em; font-weight: 600; }
+.sec-head p { margin: 0; color: var(--dim); font-size: 14.5px; line-height: 1.58; }
+.sec-head code { font-size: .86em; color: var(--soft); }
+@media (max-width: 860px) { .sec-head { grid-template-columns: 1fr; } }
+
+/* ── playground: terminal ─────────────────────────────────────────────── */
+.pgrid { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 20px; align-items: start; }
+@media (max-width: 1080px) { .pgrid { grid-template-columns: minmax(0, 1fr); max-width: 860px; margin-inline: auto; } }
+
+.term { border: 1px solid var(--line-2); border-radius: 12px; background: #040405; overflow: hidden; box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .95); }
+.term:focus-within { border-color: #3c3a30; }
+.term__bar { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 13px; border-bottom: 1px solid var(--line); background: #0b0b0e; font-family: var(--mono); font-size: 11px; }
+.term__dots { display: inline-flex; gap: 5px; flex: none; }
+.term__dots i { width: 8px; height: 8px; border-radius: 50%; background: #26262c; }
+.term__dots i:first-child { background: #5c4b16; }
+.term__title { color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term__stat { margin-left: auto; color: var(--dim); white-space: nowrap; flex: none; }
+.term__body { padding: 14px 14px 8px; }
+@media (max-width: 700px) { .term__body { padding: 10px 8px 6px; } }
+.term__view { position: relative; width: 100%; }
+.term__screen {
+  width: calc(var(--cols) * var(--cw)); height: calc(var(--rows) * var(--ch));
+  margin: 0 auto; overflow: hidden; outline: none;
+  font-family: var(--mono); font-size: var(--fs); color: var(--ink);
+  cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.term__screen:focus-visible { outline: 1px solid var(--accent-line); outline-offset: 3px; }
+.term__screen .row { display: flex; height: var(--ch); }
+.term__screen .c { flex: none; display: block; width: var(--cw); height: var(--ch); line-height: var(--ch); text-align: center; }
+.term__screen.braille { font-family: var(--braille); }
+.term__screen.braille .c { font-size: calc(var(--fs) * 0.86); }
+.term__probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: pre; font-family: var(--mono); font-size: var(--fs); line-height: 1.2; }
+.term__status { display: flex; gap: 0; padding: 7px 14px 9px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; line-height: 1.45; color: #7b766a; }
+.term__status span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term__status .s-hint { color: #524f47; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .term__status .s-hint { display: none; } }
+
+.cmd { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); font-family: var(--mono); font-size: 12px; }
+.cmd__ps { color: var(--accent); line-height: 1.6; flex: none; }
+.cmd__text { flex: 1; min-width: 0; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.cmd__copy { flex: none; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--soft); border-radius: 6px; padding: 2px 9px; font-family: var(--mono); font-size: 11px; cursor: pointer; line-height: 1.5; }
+.cmd__copy:hover { color: var(--ink); border-color: var(--dim); }
+.done { color: var(--accent) !important; border-color: var(--accent-line) !important; }
+
+.under { display: flex; gap: 18px; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+.under__desc { margin: 0; color: var(--dim); font-size: 13.5px; line-height: 1.55; max-width: 72ch; }
+.under__link { flex: none; color: var(--dim); text-decoration: none; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.under__link:hover { color: var(--ink); }
+
+/* ── playground: controls ─────────────────────────────────────────────── */
+.ctl { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 2px 16px 6px; }
+.ctl__block { padding: 13px 0 14px; border-bottom: 1px solid var(--line); }
+.ctl__block:last-child { border-bottom: 0; }
+.ctl__h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.ctl__h small { font-size: 10.5px; letter-spacing: .04em; color: var(--faint); }
+.linkish { background: none; border: 0; padding: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .02em; text-transform: none; color: var(--dim); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.linkish:hover { color: var(--ink); }
+.linkish:disabled { opacity: .3; cursor: default; text-decoration: none; }
+
+.pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.piece { border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 6px 2px; font-family: var(--mono); font-size: 11px; color: var(--soft); cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.piece:hover { border-color: var(--line-2); color: var(--ink); }
+.piece[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-bg); color: var(--accent); }
+
+.frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 3px 0; }
+.frow__k { flex: none; width: 64px; align-self: flex-start; padding-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frow.is-set .frow__k { color: var(--accent); }
+.props .frow__k { width: 88px; }
+.frow .rng { flex: 1; min-width: 70px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.chip { border: 1px solid transparent; background: var(--panel-2); color: var(--soft); border-radius: 5px; padding: 1px 7px; font-family: var(--mono); font-size: 10.5px; line-height: 1.6; cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: var(--line-2); }
+.chip[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-line); }
+.fin { width: calc(100% - 74px); margin-left: 74px; height: 26px; border: 1px solid var(--line); background: #0a0a0c; border-radius: 6px; padding: 0 8px; font-family: var(--mono); font-size: 11px; color: var(--ink); }
+.fin::placeholder { color: var(--faint); }
+.fin:focus { outline: none; border-color: var(--accent-line); }
+.fin--in { width: auto; flex: 1; min-width: 0; margin-left: 0; }
+
+.check { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); cursor: pointer; white-space: nowrap; }
+.check input { accent-color: var(--accent); margin: 0; width: 12px; height: 12px; }
+.num { font-family: var(--mono); font-size: 10.5px; color: var(--soft); min-width: 30px; text-align: right; white-space: nowrap; }
+.num--hex { min-width: 58px; }
+.sel { border: 1px solid var(--line); background: #0a0a0c; color: var(--ink); border-radius: 6px; height: 24px; padding: 0 4px; font-family: var(--mono); font-size: 11px; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: var(--line-2); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); margin-top: -4px; border: 0; }
+input[type="range"]::-moz-range-track { height: 3px; background: var(--line-2); border-radius: 2px; }
+input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 0; }
+input[type="range"]:disabled { opacity: .32; cursor: default; }
+input[type="color"] { -webkit-appearance: none; appearance: none; width: 26px; height: 20px; border: 1px solid var(--line-2); border-radius: 4px; padding: 0; background: none; cursor: pointer; flex: none; }
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 2px; }
+input[type="color"]:disabled { opacity: .32; cursor: default; }
+
+.looksum { margin: 9px 0 0; padding-top: 9px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: 10.5px; line-height: 1.65; color: var(--dim); word-break: break-word; }
+.props { min-height: 24px; }
+.props__note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
+
+.pbtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.pbtn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 7px; padding: 5px 10px; font-family: var(--mono); font-size: 11px; color: var(--soft); cursor: pointer; }
+.pbtn:hover { color: var(--ink); border-color: var(--dim); }
+.pbtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-line); }
+kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); border-radius: 3px; padding: 0 4px; background: #0a0a0c; line-height: 1.5; }
+.pbtip { margin: 9px 0 0; font-size: 12px; line-height: 1.55; color: var(--faint); }
+
+/* ── code blocks ──────────────────────────────────────────────────────── */
+.code { border: 1px solid var(--line); border-radius: 11px; background: var(--panel); overflow: hidden; min-width: 0; }
+.code__bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px 7px 14px; border-bottom: 1px solid var(--line); background: #0b0b0e; font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+.code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font-size: 11.5px; line-height: 1.68; color: var(--soft); tab-size: 2; }
+.code code { font-family: var(--mono); }
+.code .cmt { color: var(--faint); }
+
+/* ── gallery ──────────────────────────────────────────────────────────── */
+.gal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .gal { grid-template-columns: minmax(0, 1fr); } }
+.gcard { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.gcard:hover { border-color: var(--line-2); }
+.gcard__shot { background: #020203; border-bottom: 1px solid var(--line); }
+.gcard__shot img { width: 100%; }
+.gcard__body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 13px 15px 13px; }
+.gcard__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gcard__top h3 { margin: 0; font-family: var(--mono); font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+.gcard__top span { font-family: var(--mono); font-size: 10.5px; color: var(--dim); white-space: nowrap; }
+.gcard p { margin: 0; font-size: 13px; line-height: 1.52; color: var(--dim); flex: 1; }
+.gcard__acts { display: flex; align-items: center; gap: 14px; margin-top: 5px; }
+.gcard__acts button { border: 0; background: none; padding: 0; font-family: var(--mono); font-size: 11.5px; color: var(--accent); cursor: pointer; }
+.gcard__acts button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.gcard__acts a { font-family: var(--mono); font-size: 11.5px; color: var(--dim); text-decoration: none; }
+.gcard__acts a:hover { color: var(--ink); }
+
+/* ── looks ────────────────────────────────────────────────────────────── */
+.looks { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .looks { grid-template-columns: minmax(0, 1fr); } }
+.fig { margin: 0; }
+.fig img { border: 1px solid var(--line); border-radius: 10px; background: #020203; width: 100%; }
+.fig figcaption { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--dim); }
+.fig figcaption code { font-size: 11.5px; color: var(--soft); }
+.defs { margin: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 13px 16px; align-content: start; }
+.defs dt { font-family: var(--mono); font-size: 11px; color: var(--accent); padding-top: 2px; }
+.defs dd { margin: 0; font-size: 13px; line-height: 1.62; color: var(--soft); }
+.defs code { font-size: 11.5px; color: var(--ink); }
+
+/* ── engine ───────────────────────────────────────────────────────────── */
+.pipe { list-style: none; margin: 0 0 30px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: p; }
+.pipe li { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 15px 15px 17px; }
+.pipe__n { display: block; margin-bottom: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.pipe b { display: block; margin-bottom: 5px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
+.pipe p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--dim); }
+.pipe code { font-size: 11px; color: var(--soft); }
+@media (max-width: 1020px) { .pipe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pipe { grid-template-columns: minmax(0, 1fr); } }
+
+.eng { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 30px; align-items: start; }
+@media (max-width: 900px) { .eng { grid-template-columns: minmax(0, 1fr); } }
+.eng h3, .miss h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.eng p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.62; color: var(--soft); }
+.eng p code, .miss code { font-size: 12px; color: var(--ink); }
+.ctxlist { margin: 0 0 16px; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px 14px; }
+.ctxlist dt { font-family: var(--mono); font-size: 11px; color: var(--dim); padding-top: 2px; }
+.ctxlist dd { margin: 0; font-size: 13px; line-height: 1.6; color: var(--soft); }
+.ctxlist code { font-size: 11.5px; color: var(--ink); }
+
+.miss { margin-top: 34px; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.miss ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 30px; }
+.miss li { font-size: 13px; line-height: 1.55; color: var(--dim); }
+.miss b { color: var(--soft); font-weight: 600; }
+@media (max-width: 760px) { .miss ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── cli ──────────────────────────────────────────────────────────────── */
+.cli__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 20px; }
+@media (max-width: 860px) { .cli__cols { grid-template-columns: minmax(0, 1fr); } }
+.cli__col h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 500; color: var(--dim); }
+.cli__col p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--soft); }
+.cli__col code { font-size: 11.5px; color: var(--ink); }
+
+/* ── web ──────────────────────────────────────────────────────────────── */
+.web { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .web { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── footer ───────────────────────────────────────────────────────────── */
+.foot { margin-top: clamp(60px, 8vw, 110px); border-top: 1px solid var(--line); padding: 30px 0 56px; }
+.foot__in { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: space-between; align-items: baseline; }
+.foot p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--dim); max-width: 72ch; }
+.foot code { font-size: 11.5px; }
+.foot__links { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.foot__links a { color: var(--dim); text-decoration: none; }
+.foot__links a:hover { color: var(--ink); }
+
+.noscript { margin: 24px 0; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 10px; color: var(--soft); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap top__in">
+    <a class="brand" href="#top"><b>ascii-globe</b><i>·</i><span>playground</span></a>
+    <div class="nav">
+      <a href="#playground">Playground</a>
+      <a href="#pieces">Pieces</a>
+      <a href="#looks">Looks</a>
+      <a href="#engine">Engine</a>
+      <a href="#cli">CLI</a>
+      <a href="#web">Web</a>
+    </div>
+    <span class="top__sp"></span>
+    <a class="gh" href="https://github.com/exposir/ascii-globe" rel="noopener">GitHub ↗</a>
+  </div>
+</nav>
+
+<main id="top">
+
+<header class="hero wrap">
+  <p class="eyebrow">terminal/stage.mjs — running live</p>
+  <h1>Nine AsciiUI pieces, rendered by the terminal stage.</h1>
+  <p class="lede">Everything in the terminal below is drawn by <code>terminal/stage.mjs</code>, the same renderer the <code>ascii-globe</code> CLI uses, running the same nine field functions as the AsciiUI pieces. Switch the piece, change the look, drag the props — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
+  <div class="hero__links">
+    <a class="btn btn--accent" href="#playground">Play with the terminal</a>
+    <a class="btn" href="https://github.com/exposir/ascii-globe" rel="noopener">Source on GitHub</a>
+    <a class="btn" href="https://exposir.github.io/ascii-globe/">The web hero ↗</a>
+  </div>
+</header>
+
+<section id="playground" class="section">
+  <div class="wrap">
+    <div class="pgrid">
+      <div>
+        <div class="term" id="term">
+          <div class="term__bar">
+            <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term__title" id="termTitle">ascii-globe — globe</span>
+            <span class="term__stat" id="termStat" aria-hidden="true">—</span>
+          </div>
+          <div class="term__body">
+            <div class="term__view" id="view">
+              <div class="term__screen" id="screen" tabindex="0" role="img" aria-label="Live terminal preview. Press n or p to change piece, space to pause, or use the controls beside it."></div>
+              <span class="term__probe" id="probe" aria-hidden="true">0000000000</span>
+            </div>
+          </div>
+          <div class="term__status" aria-hidden="true"><span id="statusMain"></span><span class="s-hint" id="statusHint"></span></div>
+        </div>
+
+        <div class="cmd">
+          <span class="cmd__ps" aria-hidden="true">$</span>
+          <code class="cmd__text" id="cmdText"></code>
+          <button class="cmd__copy" id="copyCmd" type="button">copy</button>
+        </div>
+
+        <div class="under">
+          <p class="under__desc" id="pieceLine"></p>
+          <a class="under__link" id="pieceLink" href="https://asciiui.site" rel="noopener">AsciiUI piece ↗</a>
+        </div>
+      </div>
+
+      <aside class="ctl" aria-label="Playground controls">
+        <div class="ctl__block">
+          <div class="ctl__h"><span>piece</span><small id="ctlPieceCount">1 / 9</small></div>
+          <div class="pieces" id="pieceChips"></div>
+        </div>
+
+        <div class="ctl__block">
+          <div class="ctl__h"><span>look</span><button class="linkish" id="resetLook" type="button">reset</button></div>
+          <div class="frow"><span class="frow__k">preset</span><div class="chips" id="chipsPreset"></div></div>
+          <div class="frow"><span class="frow__k">style</span><div class="chips" id="chipsStyle"></div>
+            <input class="fin" id="styleCustom" type="text" placeholder="custom ramp, e.g.  .oO@" spellcheck="false" autocomplete="off" aria-label="Custom glyph ramp"></div>
+          <div class="frow"><span class="frow__k">palette</span><div class="chips" id="chipsPalette"></div>
+            <input class="fin" id="paletteCustom" type="text" placeholder="custom stops, e.g. #3B6CFF,#9EE7FF" spellcheck="false" autocomplete="off" aria-label="Custom palette stops"></div>
+          <div class="frow"><label class="frow__k" for="outlinesRange">outlines</label><label class="check"><input type="checkbox" id="outlinesAuto" checked> auto</label><input class="rng" type="range" id="outlinesRange" min="0" max="1" step="0.05" disabled aria-label="Outline strokes"><output class="num" id="outlinesNum"></output></div>
+          <div class="frow"><label class="frow__k" for="vignetteRange">vignette</label><label class="check"><input type="checkbox" id="vignetteAuto" checked> auto</label><input class="rng" type="range" id="vignetteRange" min="0" max="1" step="0.05" disabled aria-label="Vignette"><output class="num" id="vignetteNum"></output></div>
+          <div class="frow"><label class="frow__k" for="colourPick">colour</label><label class="check"><input type="checkbox" id="colourOn"> flat</label><input type="color" id="colourPick" value="#ffcc00" disabled aria-label="Flat colour"><output class="num num--hex" id="colourNum"></output></div>
+          <p class="looksum" id="lookNow"></p>
+        </div>
+
+        <div class="ctl__block">
+          <div class="ctl__h"><span>props</span><button class="linkish" id="resetProps" type="button" disabled>reset</button></div>
+          <div class="props" id="propsHost"></div>
+          <p class="props__note" id="propsNote" hidden></p>
+        </div>
+
+        <div class="ctl__block">
+          <div class="ctl__h"><span>playback</span></div>
+          <div class="pbtns">
+            <button class="pbtn" id="btnPause" type="button" aria-pressed="false"><span id="btnPauseLabel">pause</span> <kbd>space</kbd></button>
+            <button class="pbtn" id="btnRestart" type="button">restart</button>
+            <button class="pbtn" id="btnAnsi" type="button">copy ANSI frame</button>
+          </div>
+          <p class="pbtip">Click the terminal to focus it: <kbd>n</kbd> / <kbd>p</kbd> change piece, <kbd>space</kbd> pauses. Move or drag the pointer inside it to drive the piece. <em>Restart</em> rewinds the piece's own clock; <em>copy ANSI frame</em> puts the current frame on your clipboard as 24-bit ANSI text.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="pieces" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The nine pieces</h2>
+      <p>Each one is the AsciiUI piece's field function, ported line for line. The shots below are real terminal frames rendered by the CLI at 120 × 34 — pick <em>play in terminal</em> to load the same piece into the terminal above.</p>
+    </div>
+
+    <div class="gal">
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-globe.png" width="800" height="448" loading="lazy" alt="globe: a wireframe sphere with cities and pulsing arcs in a terminal"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>globe</h3><span>signal · classic</span></div>
+          <p>A glass globe of latitude and longitude lines with eight cities, joined by arcs that carry pulses. Drag to spin it.</p>
+          <div class="gcard__acts"><button type="button" data-play="globe">play in terminal ↑</button><a href="https://asciiui.site/animations/globe" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-starfield.png" width="800" height="448" loading="lazy" alt="starfield: bright streaking stars flying out of a vanishing point"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>starfield</h3><span>signal · classic</span></div>
+          <p>Stars stream out of a vanishing point, growing from specks to bright glyphs while the nearest draw streaks. The vanishing point leans toward the pointer.</p>
+          <div class="gcard__acts"><button type="button" data-play="starfield">play in terminal ↑</button><a href="https://asciiui.site/animations/starfield" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-matrix-rain.png" width="800" height="448" loading="lazy" alt="matrix rain: green glyph columns falling at two depths"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>matrix-rain</h3><span>digitalRain · sparse</span></div>
+          <p>Columns of glyphs fall at two depths, each with a bright head and a trail that fades to dots, over a faint dot mesh.</p>
+          <div class="gcard__acts"><button type="button" data-play="matrix-rain">play in terminal ↑</button><a href="https://asciiui.site/animations/matrix-rain" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-pulse-wave.png" width="800" height="448" loading="lazy" alt="pulse wave: braille harmonic bands leaning toward the pointer"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>pulse-wave</h3><span>signal · braille</span></div>
+          <p>Multi-band harmonic waves — or spectrum bars, or one ribbon — that breathe on their own and lean toward the pointer. A click sends a pulse through.</p>
+          <div class="gcard__acts"><button type="button" data-play="pulse-wave">play in terminal ↑</button><a href="https://asciiui.site/animations/pulse-wave" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-torus-knot.png" width="800" height="448" loading="lazy" alt="torus knot: a raymarched 3D knot drawn in braille with a glowing rim"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>torus-knot</h3><span>trueColour · braille</span></div>
+          <p>A twisted 3D torus knot raymarched per braille sub-dot, with specular highlights and a glowing rim. Drag to spin it with inertia.</p>
+          <div class="gcard__acts"><button type="button" data-play="torus-knot">play in terminal ↑</button><a href="https://asciiui.site/animations/torus-knot" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-terrain-wave.png" width="800" height="448" loading="lazy" alt="terrain wave: perspective ridges and contour lines raising a swell"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>terrain-wave</h3><span>trueColour · braille</span></div>
+          <p>A perspective landscape of elevation ridges and contour lines sculpted from layered noise. Move across the horizon to raise a local swell.</p>
+          <div class="gcard__acts"><button type="button" data-play="terrain-wave">play in terminal ↑</button><a href="https://asciiui.site/animations/terrain-wave" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-aurora-ribbon.png" width="800" height="448" loading="lazy" alt="aurora ribbon: iridescent curtains folded across the stage"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>aurora-ribbon</h3><span>trueColour · braille</span></div>
+          <p>Domain-warped aurora curtains that fold and shimmer in three-stop iridescent colour. The pointer sends a gentle breeze through the ribbons.</p>
+          <div class="gcard__acts"><button type="button" data-play="aurora-ribbon">play in terminal ↑</button><a href="https://asciiui.site/animations/aurora-ribbon" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-solar-eclipse.png" width="800" height="448" loading="lazy" alt="solar eclipse: dark disc with radial corona filaments and a diamond-ring flare"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>solar-eclipse</h3><span>trueColour · braille</span></div>
+          <p>A total eclipse with turbulent radial corona filaments, a diamond-ring flare and deep-space starlight. Move the pointer to shift the flare around the rim.</p>
+          <div class="gcard__acts"><button type="button" data-play="solar-eclipse">play in terminal ↑</button><a href="https://asciiui.site/animations/solar-eclipse" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+      <article class="gcard">
+        <div class="gcard__shot"><img src="docs/terminal-orbit-loader.png" width="800" height="448" loading="lazy" alt="orbit loader: a tilted ring of glyphs filled partway with Loading 64%"></div>
+        <div class="gcard__body">
+          <div class="gcard__top"><h3>orbit-loader</h3><span>signal · classic</span></div>
+          <p>A tilted ring of glyphs that fills clockwise with real progress: give it a value from 0 to 1, or let it play over a duration. The percentage goes to the status line.</p>
+          <div class="gcard__acts"><button type="button" data-play="orbit-loader">play in terminal ↑</button><a href="https://asciiui.site/animations/orbit-loader" rel="noopener">AsciiUI ↗</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="looks" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Looks: style, palette, finish</h2>
+      <p>A look is four separate decisions: a style (how luminance maps to glyphs), a palette (how luminance maps to colour), outline strokes and a vignette. Presets bundle the four; each part can be overridden on its own — in the panel above, or with flags in the CLI.</p>
+    </div>
+
+    <div class="looks">
+      <figure class="fig">
+        <img src="docs/terminal-looks.png" width="1568" height="600" loading="lazy" alt="Six looks of the same globe: signal, amber, oldMonitor, trueColour, mono blocks and trueColour braille">
+        <figcaption>One globe, six looks, rendered by <code>terminal/stage.mjs</code>. Top row: <code>signal</code>, <code>amber</code>, <code>oldMonitor</code>. Bottom row: <code>trueColour</code> (the 70-glyph ramp), <code>mono --style blocks</code>, <code>trueColour --style braille</code>.</figcaption>
+      </figure>
+
+      <dl class="defs">
+        <dt>presets</dt>
+        <dd><code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code> — all of AsciiUI's except <code>printedPage</code>: ink on paper has no dark-terminal reading.</dd>
+        <dt>styles</dt>
+        <dd><code>classic</code> (a 10-step ramp) · <code>detailed</code> (70 glyphs, low ink to high) · <code>blocks</code> (<code>░▒▓█</code>) · <code>braille</code> (2 × 4 dots per cell) · <code>sparse</code> (the digital-rain cut: below the threshold, mostly dust) · <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code> — or any ramp you like: <code>" .oO@"</code>.</dd>
+        <dt>palettes</dt>
+        <dd><code>source</code> keeps the piece's own colours; <code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> map luminance through colour stops — or give your own: <code>"#3B6CFF,#9EE7FF"</code>.</dd>
+        <dt>finish</dt>
+        <dd><code>--outlines 0..1</code> runs a Sobel pass and swaps strong edges for <code>- \ | /</code> strokes (ramp and sparse styles). <code>--vignette 0..1</code> darkens the corners. <code>--colour '#ffcc00'</code> paints every lit cell one colour and ignores the palette.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="engine" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How it renders</h2>
+      <p>Nothing above is a recording. A field function fills a grid of luminance and colour, and the stage turns that into glyphs — once per animation frame, in this tab. The CLI runs the same loop and writes 24-bit ANSI instead of spans.</p>
+    </div>
+
+    <ol class="pipe">
+      <li>
+        <span class="pipe__n">field</span>
+        <b>field(ctx, props)</b>
+        <p>One function per piece fills the sample grid: <code>lum</code>, <code>r g b</code>, and optionally <code>alpha</code>, <code>layer</code>, <code>depth</code>. Same projection, noise and thresholds as the AsciiUI piece.</p>
+      </li>
+      <li>
+        <span class="pipe__n">sample</span>
+        <b>one cell, or 2 × 4 dots</b>
+        <p>Ramp styles read one sample per cell. Braille styles sample 2 × 4 per cell and threshold the eight dots, so the field runs at eight times the resolution.</p>
+      </li>
+      <li>
+        <span class="pipe__n">glyph</span>
+        <b>ramp · sparse · outline</b>
+        <p>Luminance picks a glyph from the style's ramp; sparse cuts the low end into dust; a Sobel pass turns strong edges into <code>- \ | /</code> strokes.</p>
+      </li>
+      <li>
+        <span class="pipe__n">colour</span>
+        <b>palette or source</b>
+        <p>A palette maps luminance through a 256-step lookup table; <code>source</code> keeps the piece's own colours. <code>alpha</code> and the vignette scale the result.</p>
+      </li>
+      <li>
+        <span class="pipe__n">emit</span>
+        <b>ANSI, or spans here</b>
+        <p>The CLI diffs the frame and writes only changed cells as ANSI. This page writes the same cells into one span each — text stays crisp at any zoom, and <em>copy ANSI frame</em> hands you the CLI's exact output.</p>
+      </li>
+    </ol>
+
+    <div class="eng">
+      <div>
+        <h3>What a field gets</h3>
+        <dl class="ctxlist">
+          <dt>arrays</dt><dd><code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code> (camera distance, or −1)</dd>
+          <dt>scalars</dt><dd><code>cols</code> <code>rows</code> (2× and 4× the cell counts in braille) · <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code></dd>
+          <dt>pointer</dt><dd><code>{ x, y, down, inside }</code> in field units — braille pieces address dots, not cells, so the same coordinates work for every style</dd>
+          <dt>helpers</dt><dd><code>hash</code> <code>rand</code> <code>clamp</code> <code>mix</code> <code>smoothstep</code> <code>ease</code> <code>fbm</code> <code>noise2</code> <code>noise3</code> <code>hsl</code> <code>v3</code> <code>sdSphere</code> <code>sdBox</code> <code>sdTorus</code> <code>sdCapsule</code> <code>opSmoothUnion</code> <code>raymarch</code> <code>normal</code></dd>
+        </dl>
+        <p>A piece is a default export with a <code>create()</code> that returns its field. Drop one in <code>terminal/pieces/</code>, import it in <code>terminal/pieces/index.mjs</code>, run <code>npm run demo</code> — it appears in the CLI, in the pagination keys above, and in this page's selector, with every look, prop and style for free.</p>
+      </div>
+
+      <div class="code">
+        <div class="code__bar"><span>terminal/pieces/rings.mjs</span><button class="linkish" type="button" data-copy="rings">copy</button></div>
+        <pre>
+<code id="codeRings">export default {
+  slug: "rings",
+  name: "Rings",
+  preset: "signal",
+  props: { speed: 1 },
+  create() {
+    return (c, o) => {
+      for (let y = 0, i = 0; y &lt; c.rows; y++) for (let x = 0; x &lt; c.cols; x++, i++) {
+        const dx = (x + 0.5 - c.cols / 2) * c.aspect, dy = y + 0.5 - c.rows / 2;
+        const r = Math.hypot(dx, dy) - c.t * o.speed;
+        c.lum[i] = Math.max(0, 1 - Math.abs((((r % 3) + 3) % 3) - 1.5) / 1.2);
+      }
+    };
+  },
+};</code>
+</pre>
+      </div>
+    </div>
+
+    <div class="miss">
+      <h3>What one terminal cell can't hold</h3>
+      <ul>
+        <li><b>Finishing passes.</b> Glow, chroma, scanlines, curve and grain are per-pixel canvas filters. The terminal render is the crisper of the two — the trade is no halo.</li>
+        <li><b>Overlay UI.</b> The globe's place labels and the loader's percentage block are DOM sitting on the canvas. Here the loader's value moves to the status line.</li>
+        <li><b>Pixel-shape styles.</b> <code>dots</code>, <code>dither</code>, <code>tiles</code> and <code>bricks</code> draw shapes in pixels on the web; here they pick the nearest glyph ramp, so <code>halftone</code> and <code>brickMosaic</code> are approximations.</li>
+        <li><b>Layered styles.</b> One style per stage. AsciiUI can stack several.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="cli" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>The same thing in a terminal</h2>
+      <p>Zero dependencies, Node 18+, runs straight from GitHub. Every command the playground prints above — with its look flags and <code>--props</code> — reproduces what you see there.</p>
+    </div>
+
+    <div class="code">
+      <div class="code__bar"><span>sh</span><button class="linkish" type="button" data-copy="sh">copy</button></div>
+      <pre>
+<code id="codeSh">npx -y github:exposir/ascii-globe                    <span class="cmt"># globe, interactive</span>
+npx -y github:exposir/ascii-globe torus-knot         <span class="cmt"># any of the nine pieces</span>
+npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 --preset amber
+npx -y github:exposir/ascii-globe play aurora-ribbon --palette ice --style detailed
+npx -y github:exposir/ascii-globe list               <span class="cmt"># catalogue: defaults and mouse hints</span>
+npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put ascii-globe on your PATH</span></code>
+</pre>
+    </div>
+
+    <div class="cli__cols">
+      <div class="cli__col">
+        <h3>keys</h3>
+        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
+      </div>
+      <div class="cli__col">
+        <h3>flags</h3>
+        <p><code>--preset</code> <code>--style</code> <code>--palette</code> <code>--colour</code> <code>--outlines</code> <code>--vignette</code> for the look; <code>--props '&lt;json&gt;'</code> for piece props; <code>--t</code> <code>--warmup</code> <code>--cols</code> <code>--rows</code> <code>--fps</code> <code>--still</code> for the frame.</p>
+      </div>
+      <div class="cli__col">
+        <h3>other commands</h3>
+        <p><code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="web" class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Or the canvas way</h2>
+      <p>AsciiUI's own runtime is a script tag and a custom element; it draws any of its hundred-odd animations on a canvas, with glow and the rest. The repo's <code>index.html</code> is a one-file hero built on it.</p>
+    </div>
+
+    <div class="web">
+      <div class="code">
+        <div class="code__bar"><span>index.html</span><button class="linkish" type="button" data-copy="hero">copy</button></div>
+        <pre>
+<code id="codeHero">&lt;ascii-piece name="globe"
+  props='{"lines":"#A8A399","arcColor":"#F6C21C","focus":0.5,"labels":false,"spin":12}'&gt;
+&lt;/ascii-piece&gt;
+&lt;script type="module" src="https://asciiui.site/v1/asciiui.js"&gt;&lt;/script&gt;</code>
+</pre>
+      </div>
+      <figure class="fig">
+        <img src="docs/preview-web.png" width="1440" height="900" loading="lazy" alt="The index.html hero: One globe, eight cities — a canvas globe at the right, headline at the left">
+        <figcaption>The hero in <code>index.html</code> — <a href="https://exposir.github.io/ascii-globe/" rel="noopener">open it live ↗</a>. <code>ascii-globe web .</code> copies it into your project.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both.</p>
+    <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/">hero</a></p>
+  </div>
+</footer>
+
+<noscript><div class="wrap noscript">The playground runs the terminal stage in your browser and needs JavaScript. The screenshots and the CLI work without it.</div></noscript>
+
+<script type="module">
+/*__ENGINE__*/
+
+// ═════════════════════════════════════════════════════════════════════════════
+// page logic — DOM terminal, controls, CLI command echo
+// (everything above this line is terminal/stage.mjs + terminal/pieces/*.mjs)
+// ═════════════════════════════════════════════════════════════════════════════
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement;
+const MAX_COLS = 100;
+const FRAME_MS = 1000 / 30;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const HINTS = {
+  globe: "drag to spin",
+  "torus-knot": "drag to spin",
+  starfield: "move to steer",
+  "pulse-wave": "move to lean · click for a pulse",
+  "terrain-wave": "move to raise a swell",
+  "aurora-ribbon": "move to send a breeze",
+  "solar-eclipse": "move to shift the flare",
+};
+
+const PROP_SCHEMA = {
+  globe: [
+    { k: "spin", t: "range", min: 0, max: 60, step: 1 },
+    { k: "tilt", t: "range", min: -45, max: 70, step: 1 },
+    { k: "focus", t: "range", min: 0.1, max: 0.9, step: 0.01 },
+    { k: "lines", t: "color" },
+    { k: "arcColor", t: "color" },
+    { k: "placeColor", t: "color" },
+  ],
+  starfield: [
+    { k: "density", t: "range", min: 0.2, max: 3, step: 0.05 },
+    { k: "steer", t: "range", min: 0, max: 1, step: 0.05 },
+    { k: "streaks", t: "tog" },
+    { k: "ink", t: "color" },
+  ],
+  "matrix-rain": [
+    { k: "density", t: "range", min: 0.05, max: 1, step: 0.05 },
+    { k: "length", t: "range", min: 0.3, max: 3, step: 0.1 },
+    { k: "mesh", t: "tog" },
+    { k: "ink", t: "color" },
+  ],
+  "pulse-wave": [
+    { k: "mode", t: "select", options: ["harmonic", "spectrum", "ribbon"] },
+    { k: "bands", t: "range", min: 2, max: 16, step: 1 },
+    { k: "amplitude", t: "range", min: 0.2, max: 1.5, step: 0.05 },
+    { k: "baseColor", t: "color" },
+    { k: "peakColor", t: "color" },
+  ],
+  "torus-knot": [
+    { k: "twists", t: "range", min: 1, max: 8, step: 1 },
+    { k: "thickness", t: "range", min: 0.1, max: 0.5, step: 0.01 },
+    { k: "spin", t: "range", min: 0, max: 60, step: 1 },
+    { k: "shine", t: "range", min: 0, max: 2, step: 0.05 },
+    { k: "ink", t: "color" },
+    { k: "rimColor", t: "color" },
+  ],
+  "terrain-wave": [
+    { k: "elevation", t: "range", min: 0.4, max: 2, step: 0.05 },
+    { k: "contours", t: "range", min: 3, max: 20, step: 1 },
+    { k: "horizon", t: "range", min: 0.15, max: 0.6, step: 0.01 },
+    { k: "ridgeColor", t: "color" },
+    { k: "contourColor", t: "color" },
+  ],
+  "aurora-ribbon": [
+    { k: "curtains", t: "range", min: 2, max: 6, step: 1 },
+    { k: "folds", t: "range", min: 0.3, max: 2.5, step: 0.05 },
+    { k: "colorA", t: "color" },
+    { k: "colorB", t: "color" },
+    { k: "colorC", t: "color" },
+  ],
+  "solar-eclipse": [
+    { k: "corona", t: "range", min: 0.4, max: 2, step: 0.05 },
+    { k: "flares", t: "range", min: 0.2, max: 2.5, step: 0.05 },
+    { k: "coreColor", t: "color" },
+    { k: "coronaColor", t: "color" },
+  ],
+  "orbit-loader": [
+    { k: "progress", t: "range", min: 0, max: 1, step: 0.01, optional: true, flag: "hold" },
+    { k: "duration", t: "range", min: 1, max: 8, step: 0.1 },
+    { k: "loop", t: "tog" },
+    { k: "tilt", t: "range", min: 0, max: 85, step: 1 },
+    { k: "label", t: "text" },
+    { k: "showValue", t: "tog" },
+    { k: "ink", t: "color" },
+    { k: "track", t: "color" },
+  ],
+};
+
+const PROP_NOTES = {
+  globe: "places and arcs are arrays — edit them in --props or terminal/pieces/globe.mjs.",
+};
+
+// ── state ────────────────────────────────────────────────────────────────────
+const state = { piece: "globe", look: {}, props: {}, paused: false };
+let piece = PIECE_MAP.globe;
+let field = null, stage = null;
+let cols = 0, rows = 0, n = 0, t = 0, frameNo = 0;
+let cellW = 7.8, cellH = 15.6;
+let spans = [], prevCh = [], prevLit = null, prevR = null, prevG = null, prevB = null;
+let paused = false, visible = true;
+
+const screenEl = $("#screen"), viewEl = $("#view"), probeEl = $("#probe");
+
+// ── layout & screen ──────────────────────────────────────────────────────────
+function measure() {
+  probeEl.style.fontSize = getComputedStyle(screenEl).fontSize;
+  const r = probeEl.getBoundingClientRect();
+  if (!(r.width > 4 && r.height > 4)) return false;
+  cellW = r.width / 10;
+  cellH = r.height;
+  root.style.setProperty("--cw", `${cellW.toFixed(3)}px`);
+  root.style.setProperty("--ch", `${cellH.toFixed(3)}px`);
+  return true;
+}
+
+function buildScreen() {
+  root.style.setProperty("--cols", String(cols));
+  root.style.setProperty("--rows", String(rows));
+  n = cols * rows;
+  spans = new Array(n);
+  const frag = document.createDocumentFragment();
+  for (let y = 0; y < rows; y++) {
+    const row = document.createElement("div");
+    row.className = "row";
+    for (let x = 0; x < cols; x++) {
+      const s = document.createElement("span");
+      s.className = "c";
+      s.textContent = " ";
+      spans[y * cols + x] = s;
+      row.appendChild(s);
+    }
+    frag.appendChild(row);
+  }
+  screenEl.replaceChildren(frag);
+  prevCh = new Array(n).fill("\0");
+  prevLit = new Uint8Array(n).fill(2);
+  prevR = new Uint8Array(n);
+  prevG = new Uint8Array(n);
+  prevB = new Uint8Array(n);
+}
+
+function makeStage() {
+  const lk = resolveLook(piece, state.look);
+  stage = createStage(cols, rows, 0.5, lk);
+  stage.ctx.reduced = reduceMotion;
+  screenEl.classList.toggle("braille", lk.style.kind === "braille");
+  if (prevLit) prevLit.fill(2); // force a full repaint on the next paint()
+  return lk;
+}
+
+let lastFs = "";
+function layout(force = false) {
+  const avail = viewEl.clientWidth;
+  if (avail < 60) return;
+  // 13px is the ceiling; shrink the type so a 100-column stage still fits narrower columns
+  const fs = Math.max(9.5, Math.min(13, avail / (MAX_COLS * 0.6)));
+  const fsKey = fs.toFixed(2);
+  if (fsKey !== lastFs) { lastFs = fsKey; root.style.setProperty("--fs", `${fs}px`); }
+  if (!measure()) return;
+  const c = Math.max(32, Math.min(MAX_COLS, Math.floor(avail / cellW)));
+  const rws = Math.max(10, Math.round(c * (cellW / cellH) * (9 / 16)));
+  if (!force && c === cols && rws === rows) return;
+  cols = c;
+  rows = rws;
+  buildScreen();
+  makeStage();
+  paint(0);
+  updateStat();
+}
+
+// ── painting ─────────────────────────────────────────────────────────────────
+function paint(dt = 0) {
+  if (!stage) return;
+  stage.render(field, { ...piece.props, ...state.props }, t, frameNo++, dt);
+  const st = stage.st, ch = st.ch, lit = st.lit, cr = st.cr, cg = st.cg, cb = st.cb;
+  for (let i = 0; i < n; i++) {
+    const l = lit[i], c = ch[i], pl = prevLit[i];
+    const colourChanged = prevR[i] !== cr[i] || prevG[i] !== cg[i] || prevB[i] !== cb[i];
+    if (pl === l && prevCh[i] === c && (l === 0 || !colourChanged)) continue;
+    const sp = spans[i];
+    if (prevCh[i] !== c) sp.textContent = c;
+    if (l) {
+      if (pl !== 1 || colourChanged) sp.style.color = `rgb(${cr[i]},${cg[i]},${cb[i]})`;
+    } else if (pl === 1) sp.style.color = "";
+    prevLit[i] = l; prevCh[i] = c; prevR[i] = cr[i]; prevG[i] = cg[i]; prevB[i] = cb[i];
+  }
+  updateStatusText();
+}
+
+let lastMain = "", lastHint = "";
+function styleLabel() {
+  const o = state.look;
+  if (o.style !== undefined) return STYLES[o.style] ? o.style : `"${o.style}"`;
+  return stage ? stage.look.style.name : piece.style?.name || "";
+}
+
+function updateStatusText(force = false) {
+  let main, hint;
+  if (paused) {
+    main = "paused";
+    hint = " · space plays · n/p piece";
+  } else {
+    const lk = stage.look;
+    const parts = [piece.slug, `${lk.preset}/${styleLabel()}`];
+    if (piece.readout) { const r = piece.readout({ ...piece.props, ...state.props }, t); if (r) parts.push(r); }
+    main = parts.join(" · ");
+    hint = (HINTS[piece.slug] ? " · " + HINTS[piece.slug] : "") + " · n/p · space";
+  }
+  if (force || main !== lastMain) { lastMain = main; $("#statusMain").textContent = main; }
+  if (force || hint !== lastHint) { lastHint = hint; $("#statusHint").textContent = hint; }
+}
+
+let fps = 0, msAvg = 0;
+function updateStat() {
+  const el = $("#termStat");
+  if (paused) el.textContent = `paused · ${cols}×${rows} cells`;
+  else el.textContent = `${fps ? Math.round(fps) : "—"} fps · ${cols}×${rows} cells · ${msAvg ? msAvg.toFixed(1) : "–"} ms`;
+}
+
+// ── the loop ─────────────────────────────────────────────────────────────────
+let lastNow = performance.now(), lastPaint = 0, fpsN = 0, fpsAt = performance.now();
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!stage || paused || !visible) { lastNow = now; lastPaint = now; return; }
+  if (now - lastPaint < FRAME_MS) return;
+  const dt = Math.min(0.1, Math.max(0.001, (now - lastNow) / 1000));
+  lastNow = now;
+  lastPaint = now;
+  t += dt;
+  const t0 = performance.now();
+  paint(dt);
+  msAvg = msAvg * 0.85 + (performance.now() - t0) * 0.15;
+  fpsN++;
+  if (now - fpsAt >= 500) {
+    fps = (fpsN * 1000) / (now - fpsAt);
+    fpsN = 0;
+    fpsAt = now;
+    updateStat();
+  }
+}
+
+// ── pieces ───────────────────────────────────────────────────────────────────
+function renderPieces() {
+  const host = $("#pieceChips");
+  host.replaceChildren();
+  for (const p of PIECES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "piece";
+    b.textContent = p.slug;
+    b.setAttribute("aria-pressed", String(p.slug === piece.slug));
+    b.addEventListener("click", () => setPiece(p.slug));
+    host.appendChild(b);
+  }
+  $("#ctlPieceCount").textContent = `${PIECES.indexOf(piece) + 1} / ${PIECES.length}`;
+}
+
+function renderPieceMeta() {
+  $("#termTitle").textContent = `ascii-globe — ${piece.name}`;
+  $("#pieceLine").textContent = piece.description;
+  $("#pieceLink").href = `https://asciiui.site/animations/${piece.slug}`;
+}
+
+function setPiece(slug) {
+  const next = PIECE_MAP[slug];
+  if (!next) return;
+  state.piece = slug;
+  piece = next;
+  state.props = {};
+  field = piece.create();
+  t = reduceMotion ? (piece.posterT ?? 2.4) : 0;
+  frameNo = 0;
+  makeStage();
+  renderPieces();
+  renderPieceMeta();
+  renderProps();
+  renderCmd();
+  renderLookUI();
+  paint(0);
+  updateStatusText(true);
+  updateStat();
+}
+
+function stepPiece(dir) {
+  const i = PIECES.indexOf(piece);
+  setPiece(PIECES[(i + dir + PIECES.length) % PIECES.length].slug);
+}
+
+// ── look panel ───────────────────────────────────────────────────────────────
+function chips(host, items, current, pick) {
+  host.replaceChildren();
+  for (const it of items) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = it.label;
+    if (it.title) b.title = it.title;
+    b.setAttribute("aria-pressed", String(it.value === current));
+    b.addEventListener("click", () => pick(it.value));
+    host.appendChild(b);
+  }
+}
+
+function paletteLabel(p) {
+  if (typeof p === "string") return p;
+  if (Array.isArray(p)) return p.join(" → ");
+  if (p && Array.isArray(p.stops)) return `${p.stops.join(" → ")}${p.by ? ` (${p.by})` : ""}`;
+  return "source";
+}
+
+const normHex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); return m ? `#${m[1].toLowerCase()}` : "#ffffff"; };
+const fmtNum = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
+
+function syncCustomInputs() {
+  const s = $("#styleCustom"), p = $("#paletteCustom"), o = state.look;
+  if (document.activeElement !== s) s.value = o.style !== undefined && !STYLES[o.style] ? o.style : "";
+  if (document.activeElement !== p) p.value = o.palette !== undefined && !PALETTES[o.palette] ? o.palette : "";
+}
+
+function syncFinish() {
+  const lk = resolveLook(piece, state.look), o = state.look;
+  for (const [aid, rid, nid, key] of [["#outlinesAuto", "#outlinesRange", "#outlinesNum", "outlines"], ["#vignetteAuto", "#vignetteRange", "#vignetteNum", "vignette"]]) {
+    const auto = o[key] === undefined;
+    const ae = $(aid), re = $(rid), ne = $(nid);
+    ae.checked = auto;
+    re.disabled = auto;
+    const v = auto ? lk[key] : o[key];
+    re.value = String(v);
+    ne.textContent = v.toFixed(2);
+  }
+  const c = o.colour;
+  $("#colourOn").checked = c !== undefined;
+  $("#colourPick").disabled = c === undefined;
+  if (c !== undefined) $("#colourPick").value = normHex(c);
+  $("#colourNum").textContent = c !== undefined ? normHex(c).toUpperCase() : "";
+  $("#resetLook").disabled = Object.keys(o).length === 0;
+}
+
+function renderLookUI() {
+  const lk = resolveLook(piece, state.look), o = state.look;
+  const auto = (title) => ({ value: undefined, label: "auto", title });
+  chips($("#chipsPreset"), [auto(`piece default: ${piece.preset}`), ...PRESET_NAMES.map((n) => ({ value: n, label: n }))], o.preset, (v) => setLook("preset", v));
+  const sItems = [auto(`resolves to: ${lk.style.name}`), ...STYLE_NAMES.map((n) => ({ value: n, label: n }))];
+  if (o.style !== undefined && !STYLES[o.style]) sItems.push({ value: o.style, label: "custom", title: `ramp: ${o.style}` });
+  chips($("#chipsStyle"), sItems, o.style, (v) => setLook("style", v));
+  const pItems = [auto(`resolves to: ${paletteLabel(lk.palette)}`), ...PALETTE_NAMES.map((n) => ({ value: n, label: n }))];
+  if (o.palette !== undefined && !PALETTES[o.palette]) pItems.push({ value: o.palette, label: "custom", title: o.palette });
+  chips($("#chipsPalette"), pItems, o.palette, (v) => setLook("palette", v));
+
+  syncFinish();
+
+  let txt = `${lk.preset} · ${styleLabel()} · ${paletteLabel(lk.palette)}`;
+  if (lk.outlines) txt += ` · outlines ${lk.outlines.toFixed(2)}`;
+  if (lk.vignette) txt += ` · vignette ${lk.vignette.toFixed(2)}`;
+  if (lk.colour) txt += ` · colour ${normHex(lk.colour)}`;
+  $("#lookNow").textContent = `→ ${txt}`;
+  syncCustomInputs();
+}
+
+function applyLook() {
+  makeStage();
+  renderLookUI();
+  renderCmd();
+  paint(0);
+  updateStat();
+}
+
+function setLook(k, v) {
+  if (v === undefined) delete state.look[k];
+  else state.look[k] = v;
+  applyLook();
+}
+
+// ── props panel ──────────────────────────────────────────────────────────────
+function propValue(k) {
+  return state.props[k] !== undefined ? state.props[k] : piece.props[k];
+}
+
+function syncPropsReset() {
+  $("#resetProps").disabled = Object.keys(state.props).length === 0;
+}
+
+function propRow(s) {
+  const row = document.createElement("div");
+  row.className = "frow";
+  const key = document.createElement("span");
+  key.className = "frow__k";
+  key.textContent = s.k;
+  key.title = s.k;
+  row.appendChild(key);
+
+  const mark = () => {
+    const on = state.props[s.k] !== undefined;
+    row.classList.toggle("is-set", on);
+    syncPropsReset();
+  };
+  const commit = () => { renderCmd(); paint(0); mark(); };
+  const set = (v) => { state.props[s.k] = v; commit(); };
+  const unset = () => { delete state.props[s.k]; commit(); };
+  if (state.props[s.k] !== undefined) row.classList.add("is-set");
+  const v = propValue(s.k);
+
+  if (s.t === "range") {
+    let ci = null;
+    if (s.optional) {
+      const wrap = document.createElement("label");
+      wrap.className = "check";
+      ci = document.createElement("input");
+      ci.type = "checkbox";
+      ci.checked = state.props[s.k] !== undefined;
+      wrap.append(ci, ` ${s.flag || "hold"}`);
+      row.appendChild(wrap);
+    }
+    const rng = document.createElement("input");
+    rng.type = "range"; rng.className = "rng";
+    rng.min = s.min; rng.max = s.max; rng.step = s.step;
+    rng.value = String(v);
+    rng.setAttribute("aria-label", s.k);
+    rng.disabled = !!s.optional && state.props[s.k] === undefined;
+    const out = document.createElement("output");
+    out.className = "num";
+    out.textContent = s.optional && state.props[s.k] === undefined ? "auto" : fmtNum(v);
+    rng.addEventListener("input", () => {
+      out.textContent = fmtNum(+rng.value);
+      set(+rng.value);
+    });
+    if (ci) {
+      ci.addEventListener("change", () => {
+        rng.disabled = !ci.checked;
+        if (ci.checked) {
+          const val = +rng.value || 0.5;
+          rng.value = String(val);
+          out.textContent = fmtNum(val);
+          set(val);
+        } else {
+          out.textContent = "auto";
+          unset();
+        }
+      });
+    }
+    row.append(rng, out);
+    return row;
+  }
+
+  if (s.t === "tog") {
+    const wrap = document.createElement("label");
+    wrap.className = "check";
+    const ci = document.createElement("input");
+    ci.type = "checkbox";
+    ci.checked = !!v;
+    ci.setAttribute("aria-label", s.k);
+    const out = document.createElement("span");
+    out.className = "num";
+    out.textContent = v ? "on" : "off";
+    ci.addEventListener("change", () => { out.textContent = ci.checked ? "on" : "off"; set(ci.checked); });
+    wrap.appendChild(ci);
+    row.append(wrap, out);
+    return row;
+  }
+
+  if (s.t === "select") {
+    const sel = document.createElement("select");
+    sel.className = "sel";
+    sel.setAttribute("aria-label", s.k);
+    for (const o of s.options) {
+      const op = document.createElement("option");
+      op.value = o;
+      op.textContent = o;
+      sel.appendChild(op);
+    }
+    sel.value = v;
+    sel.addEventListener("change", () => set(sel.value));
+    row.appendChild(sel);
+    return row;
+  }
+
+  if (s.t === "color") {
+    const ci = document.createElement("input");
+    ci.type = "color"; ci.className = "colr";
+    ci.value = normHex(v);
+    ci.setAttribute("aria-label", s.k);
+    const out = document.createElement("output");
+    out.className = "num num--hex";
+    out.textContent = String(v).toUpperCase();
+    ci.addEventListener("input", () => { out.textContent = ci.value.toUpperCase(); set(ci.value); });
+    row.append(ci, out);
+    return row;
+  }
+
+  if (s.t === "text") {
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.className = "fin fin--in";
+    inp.value = v ?? "";
+    inp.placeholder = String(piece.props[s.k] ?? "");
+    inp.spellcheck = false;
+    inp.setAttribute("aria-label", s.k);
+    inp.addEventListener("change", () => { const val = inp.value; if (val.trim() === "") unset(); else set(val); });
+    row.appendChild(inp);
+    return row;
+  }
+
+  return row;
+}
+
+function renderProps() {
+  const host = $("#propsHost");
+  host.replaceChildren();
+  for (const s of PROP_SCHEMA[piece.slug] || []) host.appendChild(propRow(s));
+  const note = PROP_NOTES[piece.slug];
+  const noteEl = $("#propsNote");
+  noteEl.hidden = !note;
+  noteEl.textContent = note || "";
+  syncPropsReset();
+}
+
+// ── the CLI command echo ─────────────────────────────────────────────────────
+function quoteArg(s) {
+  s = String(s);
+  return /^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
+function cliCommand() {
+  const a = ["npx -y github:exposir/ascii-globe", "play", piece.slug];
+  const o = state.look;
+  if (o.preset !== undefined) a.push("--preset", quoteArg(o.preset));
+  if (o.style !== undefined) a.push("--style", quoteArg(o.style));
+  if (o.palette !== undefined) a.push("--palette", quoteArg(o.palette));
+  if (o.colour !== undefined) a.push("--colour", quoteArg(o.colour));
+  if (o.outlines !== undefined) a.push("--outlines", String(o.outlines));
+  if (o.vignette !== undefined) a.push("--vignette", String(o.vignette));
+  const diff = {};
+  for (const k of Object.keys(state.props)) {
+    if (JSON.stringify(state.props[k]) !== JSON.stringify(piece.props[k])) diff[k] = state.props[k];
+  }
+  if (Object.keys(diff).length) a.push("--props", quoteArg(JSON.stringify(diff)));
+  return a.join(" ");
+}
+
+function renderCmd() {
+  $("#cmdText").textContent = cliCommand();
+}
+
+// ── clipboard ────────────────────────────────────────────────────────────────
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  if (!ok) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+  }
+  if (btn) flash(btn, ok ? "copied" : "select & copy");
+  return ok;
+}
+
+function flash(btn, text) {
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = text;
+  btn.classList.add("done");
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove("done"); }, 1400);
+}
+
+// ── playback ─────────────────────────────────────────────────────────────────
+function syncPause() {
+  $("#btnPauseLabel").textContent = paused ? "play" : "pause";
+  $("#btnPause").setAttribute("aria-pressed", String(paused));
+}
+
+function setPaused(v) {
+  paused = v;
+  syncPause();
+  lastNow = performance.now();
+  lastPaint = 0;
+  updateStatusText(true);
+  updateStat();
+}
+
+function restart() {
+  t = 0;
+  frameNo = 0;
+  field = piece.create();
+  makeStage();
+  lastNow = performance.now();
+  lastPaint = 0;
+  paint(0);
+  updateStatusText(true);
+}
+
+// ── pointer & keys on the screen ─────────────────────────────────────────────
+function pointerTo(e) {
+  if (!stage) return;
+  const r = screenEl.getBoundingClientRect();
+  const p = stage.ctx.pointer;
+  // field units: braille fields are 2 × 4 samples per cell, so the fraction is scaled to ctx.cols/rows
+  p.x = ((e.clientX - r.left) / r.width) * stage.ctx.cols;
+  p.y = ((e.clientY - r.top) / r.height) * stage.ctx.rows;
+  p.inside = true;
+}
+
+function bindScreen() {
+  screenEl.addEventListener("pointermove", pointerTo);
+  screenEl.addEventListener("pointerdown", (e) => {
+    pointerTo(e);
+    stage.ctx.pointer.down = true;
+    if (e.pointerType === "mouse") e.preventDefault();
+    screenEl.focus({ preventScroll: true });
+  });
+  const up = () => { if (stage) stage.ctx.pointer.down = false; };
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+  screenEl.addEventListener("pointerleave", () => { if (stage) { stage.ctx.pointer.inside = false; stage.ctx.pointer.down = false; } });
+  screenEl.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "n" || e.key === "N") { stepPiece(1); e.preventDefault(); }
+    else if (e.key === "p" || e.key === "P") { stepPiece(-1); e.preventDefault(); }
+    else if (e.key === " ") { setPaused(!paused); e.preventDefault(); }
+  });
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────────
+function bindControls() {
+  $("#resetLook").addEventListener("click", () => {
+    state.look = {};
+    $("#styleCustom").value = "";
+    $("#paletteCustom").value = "";
+    applyLook();
+  });
+
+  $("#styleCustom").addEventListener("input", (e) => {
+    const v = e.target.value;
+    if (v === "") { if (state.look.style !== undefined) { delete state.look.style; applyLook(); } }
+    else if (v.length >= 2) { state.look.style = v; applyLook(); }
+  });
+
+  $("#paletteCustom").addEventListener("change", (e) => {
+    const raw = e.target.value.trim();
+    if (raw === "") { if (state.look.palette !== undefined) { delete state.look.palette; applyLook(); } return; }
+    const stops = raw.split(",").map((s) => s.trim());
+    if (stops.every((s) => /^#?[0-9a-f]{6}$/i.test(s))) { state.look.palette = stops.join(","); applyLook(); }
+    else { e.target.value = state.look.palette !== undefined && !PALETTES[state.look.palette] ? state.look.palette : ""; }
+  });
+
+  for (const [aid, rid, key] of [["#outlinesAuto", "#outlinesRange", "outlines"], ["#vignetteAuto", "#vignetteRange", "vignette"]]) {
+    const ae = $(aid), re = $(rid);
+    ae.addEventListener("change", () => {
+      if (ae.checked) delete state.look[key];
+      else state.look[key] = +re.value;
+      applyLook();
+    });
+    re.addEventListener("input", () => { state.look[key] = +re.value; applyLook(); });
+  }
+
+  $("#colourOn").addEventListener("change", (e) => {
+    if (e.target.checked) state.look.colour = $("#colourPick").value;
+    else delete state.look.colour;
+    applyLook();
+  });
+  $("#colourPick").addEventListener("input", (e) => {
+    if (state.look.colour === undefined) return;
+    state.look.colour = e.target.value;
+    applyLook();
+  });
+
+  $("#resetProps").addEventListener("click", () => {
+    state.props = {};
+    renderProps();
+    renderCmd();
+    paint(0);
+    updateStatusText(true);
+  });
+
+  $("#btnPause").addEventListener("click", () => setPaused(!paused));
+  $("#btnRestart").addEventListener("click", restart);
+  $("#btnAnsi").addEventListener("click", () => copyText(plainFrame(stage.st), $("#btnAnsi")));
+  $("#copyCmd").addEventListener("click", () => copyText($("#cmdText").textContent, $("#copyCmd")));
+
+  for (const b of $$("[data-play]")) {
+    b.addEventListener("click", () => {
+      setPiece(b.dataset.play);
+      $("#playground").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      screenEl.focus({ preventScroll: true });
+    });
+  }
+
+  const copySrc = { rings: "#codeRings", hero: "#codeHero", sh: "#codeSh" };
+  for (const b of $$("[data-copy]")) {
+    b.addEventListener("click", () => {
+      const el = $(copySrc[b.dataset.copy]);
+      copyText(el.textContent.replace(/^\n+|\n\s*$/g, ""), b);
+    });
+  }
+}
+
+// ── init ─────────────────────────────────────────────────────────────────────
+function init() {
+  field = piece.create();
+  if (reduceMotion) { paused = true; state.paused = true; }
+  syncPause();
+  layout(true);
+  renderPieces();
+  renderPieceMeta();
+  renderProps();
+  renderCmd();
+  renderLookUI();
+  bindScreen();
+  bindControls();
+  updateStatusText(true);
+  updateStat();
+
+  let layRaf = 0;
+  const scheduleLayout = () => {
+    if (layRaf) return;
+    layRaf = requestAnimationFrame(() => { layRaf = 0; layout(); });
+  };
+  new ResizeObserver(scheduleLayout).observe(viewEl);
+  window.addEventListener("resize", scheduleLayout);
+
+  // web fonts change the cell metrics when they arrive
+  const remeasure = () => layout(true);
+  if (document.fonts?.ready) document.fonts.ready.then(remeasure);
+  document.fonts?.addEventListener?.("loadingdone", remeasure);
+
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    lastNow = performance.now();
+    lastPaint = 0;
+  }, { threshold: 0.01 }).observe($("#term"));
+
+  requestAnimationFrame(tick);
+}
+
+init();
+</script>
+</body>
+</html>
