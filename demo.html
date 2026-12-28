@@ -53,7 +53,10 @@ code, pre, kbd { font-family: var(--mono); }
 .top__sp { flex: 1; }
 .gh { font-family: var(--mono); font-size: 12px; color: var(--soft); text-decoration: none; border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 9px; white-space: nowrap; }
 .gh:hover { border-color: var(--dim); color: var(--ink); }
+.top__acts { display: flex; align-items: center; gap: 8px; flex: none; }
+button.gh { background: transparent; cursor: pointer; line-height: 1.35; }
 @media (max-width: 860px) { .nav { display: none; } }
+@media (max-width: 430px) { .brand span, .brand i { display: none; } }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */
 .hero { padding: clamp(52px, 8vw, 104px) 0 clamp(30px, 4.5vw, 52px); }
@@ -274,6 +277,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 .foot p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--dim); max-width: 72ch; }
 .foot code { font-size: 11.5px; }
 .foot__links { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+@media (max-width: 430px) { .foot__links { white-space: normal; } }
 .foot__links a { color: var(--dim); text-decoration: none; }
 .foot__links a:hover { color: var(--ink); }
 
@@ -284,31 +288,34 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 
 <nav class="top">
   <div class="wrap top__in">
-    <a class="brand" href="#top"><b>ascii-globe</b><i>·</i><span>playground</span></a>
+    <a class="brand" href="#top"><b>ascii-globe</b><i>·</i><span data-t="brand.sub">playground</span></a>
     <div class="nav">
-      <a href="#playground">Playground</a>
-      <a href="#diagrams">Diagrams</a>
-      <a href="#pieces">Pieces</a>
-      <a href="#looks">Looks</a>
-      <a href="#engine">Engine</a>
+      <a href="#playground" data-t="nav.playground">Playground</a>
+      <a href="#diagrams" data-t="nav.diagrams">Diagrams</a>
+      <a href="#pieces" data-t="nav.pieces">Pieces</a>
+      <a href="#looks" data-t="nav.looks">Looks</a>
+      <a href="#engine" data-t="nav.engine">Engine</a>
       <a href="#cli">CLI</a>
-      <a href="#web">Web</a>
+      <a href="#web" data-t="nav.web">Web</a>
     </div>
     <span class="top__sp"></span>
-    <a class="gh" href="https://github.com/exposir/ascii-globe" rel="noopener">GitHub ↗</a>
+    <div class="top__acts">
+      <button class="gh lang" id="langBtn" type="button" aria-label="切换到中文">中文</button>
+      <a class="gh" href="https://github.com/exposir/ascii-globe" rel="noopener">GitHub ↗</a>
+    </div>
   </div>
 </nav>
 
 <main id="top">
 
 <header class="hero wrap">
-  <p class="eyebrow">terminal/stage.mjs — running live</p>
-  <h1>Nine animations, four diagrams, one terminal stage.</h1>
-  <p class="lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for four work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
+  <p class="eyebrow" data-t="hero.eyebrow">terminal/stage.mjs — running live</p>
+  <h1 data-t="hero.h1">Nine animations, four diagrams, one terminal stage.</h1>
+  <p class="lede" data-t="hero.lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for four work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
   <div class="hero__links">
-    <a class="btn btn--accent" href="#playground">Play with the terminal</a>
-    <a class="btn" href="#diagrams">Diagrams that do a job</a>
-    <a class="btn" href="https://github.com/exposir/ascii-globe" rel="noopener">Source on GitHub</a>
+    <a class="btn btn--accent" href="#playground" data-t="hero.btn1">Play with the terminal</a>
+    <a class="btn" href="#diagrams" data-t="hero.btn2">Diagrams that do a job</a>
+    <a class="btn" href="https://github.com/exposir/ascii-globe" rel="noopener" data-t="hero.btn3">Source on GitHub</a>
   </div>
 </header>
 
@@ -324,7 +331,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
           </div>
           <div class="term__body">
             <div class="term__view" id="view">
-              <div class="term__screen" id="screen" tabindex="0" role="img" aria-label="Live terminal preview. Press n or p to change piece, space to pause, or use the controls beside it."></div>
+              <div class="term__screen" id="screen" tabindex="0" role="img" aria-label="Live terminal preview. Press n or p to change piece, space to pause, or use the controls beside it." data-t-aria="screen.aria"></div>
               <span class="term__probe" id="probe" aria-hidden="true">0000000000</span>
             </div>
           </div>
@@ -334,48 +341,48 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
         <div class="cmd">
           <span class="cmd__ps" aria-hidden="true">$</span>
           <code class="cmd__text" id="cmdText"></code>
-          <button class="cmd__copy" id="copyCmd" type="button">copy</button>
+          <button class="cmd__copy" id="copyCmd" type="button" data-t="btn.copy">copy</button>
         </div>
 
         <div class="under">
           <p class="under__desc" id="pieceLine"></p>
-          <a class="under__link" id="pieceLink" href="https://asciiui.site" rel="noopener">AsciiUI piece ↗</a>
+          <a class="under__link" id="pieceLink" href="https://asciiui.site" rel="noopener" data-t="piece.link">AsciiUI piece ↗</a>
         </div>
       </div>
 
-      <aside class="ctl" aria-label="Playground controls">
+      <aside class="ctl" aria-label="Playground controls" data-t-aria="ctl.aria">
         <div class="ctl__block">
           <div class="ctl__h"><span>piece</span><small id="ctlPieceCount">1 / 9</small></div>
           <div class="pieces" id="pieceChips"></div>
         </div>
 
         <div class="ctl__block">
-          <div class="ctl__h"><span>look</span><button class="linkish" id="resetLook" type="button">reset</button></div>
-          <div class="frow"><span class="frow__k">preset</span><div class="chips" id="chipsPreset"></div></div>
-          <div class="frow"><span class="frow__k">style</span><div class="chips" id="chipsStyle"></div>
-            <input class="fin" id="styleCustom" type="text" placeholder="custom ramp, e.g.  .oO@" spellcheck="false" autocomplete="off" aria-label="Custom glyph ramp"></div>
-          <div class="frow"><span class="frow__k">palette</span><div class="chips" id="chipsPalette"></div>
-            <input class="fin" id="paletteCustom" type="text" placeholder="custom stops, e.g. #3B6CFF,#9EE7FF" spellcheck="false" autocomplete="off" aria-label="Custom palette stops"></div>
-          <div class="frow"><label class="frow__k" for="outlinesRange">outlines</label><label class="check"><input type="checkbox" id="outlinesAuto" checked> auto</label><input class="rng" type="range" id="outlinesRange" min="0" max="1" step="0.05" disabled aria-label="Outline strokes"><output class="num" id="outlinesNum"></output></div>
-          <div class="frow"><label class="frow__k" for="vignetteRange">vignette</label><label class="check"><input type="checkbox" id="vignetteAuto" checked> auto</label><input class="rng" type="range" id="vignetteRange" min="0" max="1" step="0.05" disabled aria-label="Vignette"><output class="num" id="vignetteNum"></output></div>
-          <div class="frow"><label class="frow__k" for="colourPick">colour</label><label class="check"><input type="checkbox" id="colourOn"> flat</label><input type="color" id="colourPick" value="#ffcc00" disabled aria-label="Flat colour"><output class="num num--hex" id="colourNum"></output></div>
+          <div class="ctl__h"><span data-t="ctl.look">look</span><button class="linkish" id="resetLook" type="button" data-t="ctl.reset">reset</button></div>
+          <div class="frow"><span class="frow__k" data-t="ctl.preset">preset</span><div class="chips" id="chipsPreset"></div></div>
+          <div class="frow"><span class="frow__k" data-t="ctl.style">style</span><div class="chips" id="chipsStyle"></div>
+            <input class="fin" id="styleCustom" type="text" placeholder="custom ramp, e.g.  .oO@" data-t-ph="ph.ramp" spellcheck="false" autocomplete="off" aria-label="Custom glyph ramp" data-t-aria="ph.ramp.aria"></div>
+          <div class="frow"><span class="frow__k" data-t="ctl.palette">palette</span><div class="chips" id="chipsPalette"></div>
+            <input class="fin" id="paletteCustom" type="text" placeholder="custom stops, e.g. #3B6CFF,#9EE7FF" data-t-ph="ph.stops" spellcheck="false" autocomplete="off" aria-label="Custom palette stops" data-t-aria="ph.stops.aria"></div>
+          <div class="frow"><label class="frow__k" for="outlinesRange" data-t="ctl.outlines">outlines</label><label class="check"><input type="checkbox" id="outlinesAuto" checked> <span data-t="ctl.auto">auto</span></label><input class="rng" type="range" id="outlinesRange" min="0" max="1" step="0.05" disabled aria-label="Outline strokes" data-t-aria="aria.outlines"><output class="num" id="outlinesNum"></output></div>
+          <div class="frow"><label class="frow__k" for="vignetteRange" data-t="ctl.vignette">vignette</label><label class="check"><input type="checkbox" id="vignetteAuto" checked> <span data-t="ctl.auto">auto</span></label><input class="rng" type="range" id="vignetteRange" min="0" max="1" step="0.05" disabled aria-label="Vignette" data-t-aria="aria.vignette"><output class="num" id="vignetteNum"></output></div>
+          <div class="frow"><label class="frow__k" for="colourPick" data-t="ctl.colour">colour</label><label class="check"><input type="checkbox" id="colourOn"> <span data-t="ctl.flat">flat</span></label><input type="color" id="colourPick" value="#ffcc00" disabled aria-label="Flat colour" data-t-aria="aria.colour"><output class="num num--hex" id="colourNum"></output></div>
           <p class="looksum" id="lookNow"></p>
         </div>
 
         <div class="ctl__block">
-          <div class="ctl__h"><span>props</span><button class="linkish" id="resetProps" type="button" disabled>reset</button></div>
+          <div class="ctl__h"><span data-t="ctl.props">props</span><button class="linkish" id="resetProps" type="button" disabled data-t="ctl.reset">reset</button></div>
           <div class="props" id="propsHost"></div>
           <p class="props__note" id="propsNote" hidden></p>
         </div>
 
         <div class="ctl__block">
-          <div class="ctl__h"><span>playback</span></div>
+          <div class="ctl__h"><span data-t="ctl.playback">playback</span></div>
           <div class="pbtns">
             <button class="pbtn" id="btnPause" type="button" aria-pressed="false"><span id="btnPauseLabel">pause</span> <kbd>space</kbd></button>
-            <button class="pbtn" id="btnRestart" type="button">restart</button>
-            <button class="pbtn" id="btnAnsi" type="button">copy ANSI frame</button>
+            <button class="pbtn" id="btnRestart" type="button" data-t="btn.restart">restart</button>
+            <button class="pbtn" id="btnAnsi" type="button" data-t="btn.ansi">copy ANSI frame</button>
           </div>
-          <p class="pbtip">Click the terminal to focus it: <kbd>n</kbd> / <kbd>p</kbd> change piece, <kbd>space</kbd> pauses. Move or drag the pointer inside it to drive the piece. <em>Restart</em> rewinds the piece's own clock; <em>copy ANSI frame</em> puts the current frame on your clipboard as 24-bit ANSI text.</p>
+          <p class="pbtip" data-t="pb.tip">Click the terminal to focus it: <kbd>n</kbd> / <kbd>p</kbd> change piece, <kbd>space</kbd> pauses. Move or drag the pointer inside it to drive the piece. <em>Restart</em> rewinds the piece's own clock; <em>copy ANSI frame</em> puts the current frame on your clipboard as 24-bit ANSI text.</p>
         </div>
       </aside>
     </div>
@@ -385,8 +392,8 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 <section id="diagrams" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Diagrams that do a job</h2>
-      <p>Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and animated to show the flow — the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
+      <h2 data-t="diag.h2">Diagrams that do a job</h2>
+      <p data-t="diag.p">Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and animated to show the flow — the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
     </div>
 
     <div class="pgrid">
@@ -400,7 +407,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
           <div class="term__body">
             <div class="term__scroll" id="dscroll">
               <div class="term__view dview" id="dview">
-                <div class="term__screen dscreen" id="dscreen" tabindex="0" role="img" aria-label="Live terminal diagram. Press n or p to switch diagram, space to pause, or pick one from the list beside it."></div>
+                <div class="term__screen dscreen" id="dscreen" tabindex="0" role="img" aria-label="Live terminal diagram. Press n or p to switch diagram, space to pause, or pick one from the list beside it." data-t-aria="dscreen.aria"></div>
               </div>
             </div>
           </div>
@@ -410,19 +417,19 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
         <div class="cmd">
           <span class="cmd__ps" aria-hidden="true">$</span>
           <code class="cmd__text" id="dCmd"></code>
-          <button class="cmd__copy" id="dCopyCmd" type="button">copy</button>
+          <button class="cmd__copy" id="dCopyCmd" type="button" data-t="btn.copy">copy</button>
         </div>
 
         <div class="pbtns dbtns">
           <button class="pbtn" id="dPause" type="button" aria-pressed="false"><span id="dPauseLabel">pause</span> <kbd>space</kbd></button>
-          <button class="pbtn" id="dRestart" type="button">restart</button>
-          <button class="pbtn" id="dAnsi" type="button">copy ANSI frame</button>
+          <button class="pbtn" id="dRestart" type="button" data-t="btn.restart">restart</button>
+          <button class="pbtn" id="dAnsi" type="button" data-t="btn.ansi">copy ANSI frame</button>
         </div>
 
         <p class="under__desc dunder" id="dLine"></p>
       </div>
 
-      <aside class="dlist" id="dlist" aria-label="Diagrams"></aside>
+      <aside class="dlist" id="dlist" aria-label="Diagrams" data-t-aria="dlist.aria"></aside>
     </div>
   </div>
 </section>
@@ -430,81 +437,81 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 <section id="pieces" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The nine pieces</h2>
-      <p>Each one is the AsciiUI piece's field function, ported line for line. The shots below are real terminal frames rendered by the CLI at 120 × 34 — pick <em>play in terminal</em> to load the same piece into the terminal above.</p>
+      <h2 data-t="pieces.h2">The nine pieces</h2>
+      <p data-t="pieces.p">Each one is the AsciiUI piece's field function, ported line for line. The shots below are real terminal frames rendered by the CLI at 120 × 34 — pick <em>play in terminal</em> to load the same piece into the terminal above.</p>
     </div>
 
     <div class="gal">
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-globe.png" width="800" height="448" loading="lazy" alt="globe: a wireframe sphere with cities and pulsing arcs in a terminal"></div>
+        <div class="gcard__shot"><img src="docs/terminal-globe.png" width="800" height="448" loading="lazy" alt="globe: a wireframe sphere with cities and pulsing arcs in a terminal" data-t-alt="alt.globe"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>globe</h3><span>signal · classic</span></div>
-          <p>A glass globe of latitude and longitude lines with eight cities, joined by arcs that carry pulses. Drag to spin it.</p>
-          <div class="gcard__acts"><button type="button" data-play="globe">play in terminal ↑</button><a href="https://asciiui.site/animations/globe" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.globe">A glass globe of latitude and longitude lines with eight cities, joined by arcs that carry pulses. Drag to spin it.</p>
+          <div class="gcard__acts"><button type="button" data-play="globe" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/globe" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-starfield.png" width="800" height="448" loading="lazy" alt="starfield: bright streaking stars flying out of a vanishing point"></div>
+        <div class="gcard__shot"><img src="docs/terminal-starfield.png" width="800" height="448" loading="lazy" alt="starfield: bright streaking stars flying out of a vanishing point" data-t-alt="alt.starfield"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>starfield</h3><span>signal · classic</span></div>
-          <p>Stars stream out of a vanishing point, growing from specks to bright glyphs while the nearest draw streaks. The vanishing point leans toward the pointer.</p>
-          <div class="gcard__acts"><button type="button" data-play="starfield">play in terminal ↑</button><a href="https://asciiui.site/animations/starfield" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.starfield">Stars stream out of a vanishing point, growing from specks to bright glyphs while the nearest draw streaks. The vanishing point leans toward the pointer.</p>
+          <div class="gcard__acts"><button type="button" data-play="starfield" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/starfield" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-matrix-rain.png" width="800" height="448" loading="lazy" alt="matrix rain: green glyph columns falling at two depths"></div>
+        <div class="gcard__shot"><img src="docs/terminal-matrix-rain.png" width="800" height="448" loading="lazy" alt="matrix rain: green glyph columns falling at two depths" data-t-alt="alt.matrix-rain"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>matrix-rain</h3><span>digitalRain · sparse</span></div>
-          <p>Columns of glyphs fall at two depths, each with a bright head and a trail that fades to dots, over a faint dot mesh.</p>
-          <div class="gcard__acts"><button type="button" data-play="matrix-rain">play in terminal ↑</button><a href="https://asciiui.site/animations/matrix-rain" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.matrix-rain">Columns of glyphs fall at two depths, each with a bright head and a trail that fades to dots, over a faint dot mesh.</p>
+          <div class="gcard__acts"><button type="button" data-play="matrix-rain" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/matrix-rain" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-pulse-wave.png" width="800" height="448" loading="lazy" alt="pulse wave: braille harmonic bands leaning toward the pointer"></div>
+        <div class="gcard__shot"><img src="docs/terminal-pulse-wave.png" width="800" height="448" loading="lazy" alt="pulse wave: braille harmonic bands leaning toward the pointer" data-t-alt="alt.pulse-wave"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>pulse-wave</h3><span>signal · braille</span></div>
-          <p>Multi-band harmonic waves — or spectrum bars, or one ribbon — that breathe on their own and lean toward the pointer. A click sends a pulse through.</p>
-          <div class="gcard__acts"><button type="button" data-play="pulse-wave">play in terminal ↑</button><a href="https://asciiui.site/animations/pulse-wave" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.pulse-wave">Multi-band harmonic waves — or spectrum bars, or one ribbon — that breathe on their own and lean toward the pointer. A click sends a pulse through.</p>
+          <div class="gcard__acts"><button type="button" data-play="pulse-wave" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/pulse-wave" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-torus-knot.png" width="800" height="448" loading="lazy" alt="torus knot: a raymarched 3D knot drawn in braille with a glowing rim"></div>
+        <div class="gcard__shot"><img src="docs/terminal-torus-knot.png" width="800" height="448" loading="lazy" alt="torus knot: a raymarched 3D knot drawn in braille with a glowing rim" data-t-alt="alt.torus-knot"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>torus-knot</h3><span>trueColour · braille</span></div>
-          <p>A twisted 3D torus knot raymarched per braille sub-dot, with specular highlights and a glowing rim. Drag to spin it with inertia.</p>
-          <div class="gcard__acts"><button type="button" data-play="torus-knot">play in terminal ↑</button><a href="https://asciiui.site/animations/torus-knot" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.torus-knot">A twisted 3D torus knot raymarched per braille sub-dot, with specular highlights and a glowing rim. Drag to spin it with inertia.</p>
+          <div class="gcard__acts"><button type="button" data-play="torus-knot" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/torus-knot" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-terrain-wave.png" width="800" height="448" loading="lazy" alt="terrain wave: perspective ridges and contour lines raising a swell"></div>
+        <div class="gcard__shot"><img src="docs/terminal-terrain-wave.png" width="800" height="448" loading="lazy" alt="terrain wave: perspective ridges and contour lines raising a swell" data-t-alt="alt.terrain-wave"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>terrain-wave</h3><span>trueColour · braille</span></div>
-          <p>A perspective landscape of elevation ridges and contour lines sculpted from layered noise. Move across the horizon to raise a local swell.</p>
-          <div class="gcard__acts"><button type="button" data-play="terrain-wave">play in terminal ↑</button><a href="https://asciiui.site/animations/terrain-wave" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.terrain-wave">A perspective landscape of elevation ridges and contour lines sculpted from layered noise. Move across the horizon to raise a local swell.</p>
+          <div class="gcard__acts"><button type="button" data-play="terrain-wave" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/terrain-wave" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-aurora-ribbon.png" width="800" height="448" loading="lazy" alt="aurora ribbon: iridescent curtains folded across the stage"></div>
+        <div class="gcard__shot"><img src="docs/terminal-aurora-ribbon.png" width="800" height="448" loading="lazy" alt="aurora ribbon: iridescent curtains folded across the stage" data-t-alt="alt.aurora-ribbon"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>aurora-ribbon</h3><span>trueColour · braille</span></div>
-          <p>Domain-warped aurora curtains that fold and shimmer in three-stop iridescent colour. The pointer sends a gentle breeze through the ribbons.</p>
-          <div class="gcard__acts"><button type="button" data-play="aurora-ribbon">play in terminal ↑</button><a href="https://asciiui.site/animations/aurora-ribbon" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.aurora-ribbon">Domain-warped aurora curtains that fold and shimmer in three-stop iridescent colour. The pointer sends a gentle breeze through the ribbons.</p>
+          <div class="gcard__acts"><button type="button" data-play="aurora-ribbon" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/aurora-ribbon" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-solar-eclipse.png" width="800" height="448" loading="lazy" alt="solar eclipse: dark disc with radial corona filaments and a diamond-ring flare"></div>
+        <div class="gcard__shot"><img src="docs/terminal-solar-eclipse.png" width="800" height="448" loading="lazy" alt="solar eclipse: dark disc with radial corona filaments and a diamond-ring flare" data-t-alt="alt.solar-eclipse"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>solar-eclipse</h3><span>trueColour · braille</span></div>
-          <p>A total eclipse with turbulent radial corona filaments, a diamond-ring flare and deep-space starlight. Move the pointer to shift the flare around the rim.</p>
-          <div class="gcard__acts"><button type="button" data-play="solar-eclipse">play in terminal ↑</button><a href="https://asciiui.site/animations/solar-eclipse" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.solar-eclipse">A total eclipse with turbulent radial corona filaments, a diamond-ring flare and deep-space starlight. Move the pointer to shift the flare around the rim.</p>
+          <div class="gcard__acts"><button type="button" data-play="solar-eclipse" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/solar-eclipse" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
       <article class="gcard">
-        <div class="gcard__shot"><img src="docs/terminal-orbit-loader.png" width="800" height="448" loading="lazy" alt="orbit loader: a tilted ring of glyphs filled partway with Loading 64%"></div>
+        <div class="gcard__shot"><img src="docs/terminal-orbit-loader.png" width="800" height="448" loading="lazy" alt="orbit loader: a tilted ring of glyphs filled partway with Loading 64%" data-t-alt="alt.orbit-loader"></div>
         <div class="gcard__body">
           <div class="gcard__top"><h3>orbit-loader</h3><span>signal · classic</span></div>
-          <p>A tilted ring of glyphs that fills clockwise with real progress: give it a value from 0 to 1, or let it play over a duration. The percentage goes to the status line.</p>
-          <div class="gcard__acts"><button type="button" data-play="orbit-loader">play in terminal ↑</button><a href="https://asciiui.site/animations/orbit-loader" rel="noopener">AsciiUI ↗</a></div>
+          <p data-t="piece.orbit-loader">A tilted ring of glyphs that fills clockwise with real progress: give it a value from 0 to 1, or let it play over a duration. The percentage goes to the status line.</p>
+          <div class="gcard__acts"><button type="button" data-play="orbit-loader" data-t="btn.play">play in terminal ↑</button><a href="https://asciiui.site/animations/orbit-loader" rel="noopener">AsciiUI ↗</a></div>
         </div>
       </article>
     </div>
@@ -514,25 +521,25 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 <section id="looks" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Looks: style, palette, finish</h2>
-      <p>A look is four separate decisions: a style (how luminance maps to glyphs), a palette (how luminance maps to colour), outline strokes and a vignette. Presets bundle the four; each part can be overridden on its own — in the panel above, or with flags in the CLI.</p>
+      <h2 data-t="looks.h2">Looks: style, palette, finish</h2>
+      <p data-t="looks.p">A look is four separate decisions: a style (how luminance maps to glyphs), a palette (how luminance maps to colour), outline strokes and a vignette. Presets bundle the four; each part can be overridden on its own — in the panel above, or with flags in the CLI.</p>
     </div>
 
     <div class="looks">
       <figure class="fig">
-        <img src="docs/terminal-looks.png" width="1568" height="600" loading="lazy" alt="Six looks of the same globe: signal, amber, oldMonitor, trueColour, mono blocks and trueColour braille">
-        <figcaption>One globe, six looks, rendered by <code>terminal/stage.mjs</code>. Top row: <code>signal</code>, <code>amber</code>, <code>oldMonitor</code>. Bottom row: <code>trueColour</code> (the 70-glyph ramp), <code>mono --style blocks</code>, <code>trueColour --style braille</code>.</figcaption>
+        <img src="docs/terminal-looks.png" width="1568" height="600" loading="lazy" alt="Six looks of the same globe: signal, amber, oldMonitor, trueColour, mono blocks and trueColour braille" data-t-alt="looks.alt">
+        <figcaption data-t="looks.cap">One globe, six looks, rendered by <code>terminal/stage.mjs</code>. Top row: <code>signal</code>, <code>amber</code>, <code>oldMonitor</code>. Bottom row: <code>trueColour</code> (the 70-glyph ramp), <code>mono --style blocks</code>, <code>trueColour --style braille</code>.</figcaption>
       </figure>
 
       <dl class="defs">
-        <dt>presets</dt>
-        <dd><code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code> — all of AsciiUI's except <code>printedPage</code>: ink on paper has no dark-terminal reading.</dd>
-        <dt>styles</dt>
-        <dd><code>classic</code> (a 10-step ramp) · <code>detailed</code> (70 glyphs, low ink to high) · <code>blocks</code> (<code>░▒▓█</code>) · <code>braille</code> (2 × 4 dots per cell) · <code>sparse</code> (the digital-rain cut: below the threshold, mostly dust) · <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code> — or any ramp you like: <code>" .oO@"</code>.</dd>
-        <dt>palettes</dt>
-        <dd><code>source</code> keeps the piece's own colours; <code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> map luminance through colour stops — or give your own: <code>"#3B6CFF,#9EE7FF"</code>.</dd>
-        <dt>finish</dt>
-        <dd><code>--outlines 0..1</code> runs a Sobel pass and swaps strong edges for <code>- \ | /</code> strokes (ramp and sparse styles). <code>--vignette 0..1</code> darkens the corners. <code>--colour '#ffcc00'</code> paints every lit cell one colour and ignores the palette.</dd>
+        <dt data-t="looks.dt.presets">presets</dt>
+        <dd data-t="looks.dd.presets"><code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code> — all of AsciiUI's except <code>printedPage</code>: ink on paper has no dark-terminal reading.</dd>
+        <dt data-t="looks.dt.styles">styles</dt>
+        <dd data-t="looks.dd.styles"><code>classic</code> (a 10-step ramp) · <code>detailed</code> (70 glyphs, low ink to high) · <code>blocks</code> (<code>░▒▓█</code>) · <code>braille</code> (2 × 4 dots per cell) · <code>sparse</code> (the digital-rain cut: below the threshold, mostly dust) · <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code> — or any ramp you like: <code>" .oO@"</code>.</dd>
+        <dt data-t="looks.dt.palettes">palettes</dt>
+        <dd data-t="looks.dd.palettes"><code>source</code> keeps the piece's own colours; <code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> map luminance through colour stops — or give your own: <code>"#3B6CFF,#9EE7FF"</code>.</dd>
+        <dt data-t="looks.dt.finish">finish</dt>
+        <dd data-t="looks.dd.finish"><code>--outlines 0..1</code> runs a Sobel pass and swaps strong edges for <code>- \ | /</code> strokes (ramp and sparse styles). <code>--vignette 0..1</code> darkens the corners. <code>--colour '#ffcc00'</code> paints every lit cell one colour and ignores the palette.</dd>
       </dl>
     </div>
   </div>
@@ -541,52 +548,52 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 <section id="engine" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>How it renders</h2>
-      <p>Nothing above is a recording. A field function fills a grid of luminance and colour, and the stage turns that into glyphs — once per animation frame, in this tab. The CLI runs the same loop and writes 24-bit ANSI instead of spans.</p>
+      <h2 data-t="engine.h2">How it renders</h2>
+      <p data-t="engine.p">Nothing above is a recording. A field function fills a grid of luminance and colour, and the stage turns that into glyphs — once per animation frame, in this tab. The CLI runs the same loop and writes 24-bit ANSI instead of spans.</p>
     </div>
 
     <ol class="pipe">
       <li>
         <span class="pipe__n">field</span>
         <b>field(ctx, props)</b>
-        <p>One function per piece fills the sample grid: <code>lum</code>, <code>r g b</code>, and optionally <code>alpha</code>, <code>layer</code>, <code>depth</code>. Same projection, noise and thresholds as the AsciiUI piece.</p>
+        <p data-t="pipe.field">One function per piece fills the sample grid: <code>lum</code>, <code>r g b</code>, and optionally <code>alpha</code>, <code>layer</code>, <code>depth</code>. Same projection, noise and thresholds as the AsciiUI piece.</p>
       </li>
       <li>
         <span class="pipe__n">sample</span>
-        <b>one cell, or 2 × 4 dots</b>
-        <p>Ramp styles read one sample per cell. Braille styles sample 2 × 4 per cell and threshold the eight dots, so the field runs at eight times the resolution.</p>
+        <b data-t="pipe.sample.b">one cell, or 2 × 4 dots</b>
+        <p data-t="pipe.sample">Ramp styles read one sample per cell. Braille styles sample 2 × 4 per cell and threshold the eight dots, so the field runs at eight times the resolution.</p>
       </li>
       <li>
         <span class="pipe__n">glyph</span>
         <b>ramp · sparse · outline</b>
-        <p>Luminance picks a glyph from the style's ramp; sparse cuts the low end into dust; a Sobel pass turns strong edges into <code>- \ | /</code> strokes.</p>
+        <p data-t="pipe.glyph">Luminance picks a glyph from the style's ramp; sparse cuts the low end into dust; a Sobel pass turns strong edges into <code>- \ | /</code> strokes.</p>
       </li>
       <li>
         <span class="pipe__n">colour</span>
-        <b>palette or source</b>
-        <p>A palette maps luminance through a 256-step lookup table; <code>source</code> keeps the piece's own colours. <code>alpha</code> and the vignette scale the result.</p>
+        <b data-t="pipe.colour.b">palette or source</b>
+        <p data-t="pipe.colour">A palette maps luminance through a 256-step lookup table; <code>source</code> keeps the piece's own colours. <code>alpha</code> and the vignette scale the result.</p>
       </li>
       <li>
         <span class="pipe__n">emit</span>
-        <b>ANSI, or spans here</b>
-        <p>The CLI diffs the frame and writes only changed cells as ANSI. This page writes the same cells into one span each — text stays crisp at any zoom, and <em>copy ANSI frame</em> hands you the CLI's exact output.</p>
+        <b data-t="pipe.emit.b">ANSI, or spans here</b>
+        <p data-t="pipe.emit">The CLI diffs the frame and writes only changed cells as ANSI. This page writes the same cells into one span each — text stays crisp at any zoom, and <em>copy ANSI frame</em> hands you the CLI's exact output.</p>
       </li>
     </ol>
 
     <div class="eng">
       <div>
-        <h3>What a field gets</h3>
+        <h3 data-t="eng.h3">What a field gets</h3>
         <dl class="ctxlist">
-          <dt>arrays</dt><dd><code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code> (camera distance, or −1)</dd>
-          <dt>scalars</dt><dd><code>cols</code> <code>rows</code> (2× and 4× the cell counts in braille) · <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code></dd>
-          <dt>pointer</dt><dd><code>{ x, y, down, inside }</code> in field units — braille pieces address dots, not cells, so the same coordinates work for every style</dd>
-          <dt>helpers</dt><dd><code>hash</code> <code>rand</code> <code>clamp</code> <code>mix</code> <code>smoothstep</code> <code>ease</code> <code>fbm</code> <code>noise2</code> <code>noise3</code> <code>hsl</code> <code>v3</code> <code>sdSphere</code> <code>sdBox</code> <code>sdTorus</code> <code>sdCapsule</code> <code>opSmoothUnion</code> <code>raymarch</code> <code>normal</code></dd>
+          <dt data-t="ctx.dt.arrays">arrays</dt><dd data-t="ctx.arrays"><code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code> (camera distance, or −1)</dd>
+          <dt data-t="ctx.dt.scalars">scalars</dt><dd data-t="ctx.scalars"><code>cols</code> <code>rows</code> (2× and 4× the cell counts in braille) · <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code></dd>
+          <dt data-t="ctx.dt.pointer">pointer</dt><dd data-t="ctx.pointer"><code>{ x, y, down, inside }</code> in field units — braille pieces address dots, not cells, so the same coordinates work for every style</dd>
+          <dt data-t="ctx.dt.helpers">helpers</dt><dd><code>hash</code> <code>rand</code> <code>clamp</code> <code>mix</code> <code>smoothstep</code> <code>ease</code> <code>fbm</code> <code>noise2</code> <code>noise3</code> <code>hsl</code> <code>v3</code> <code>sdSphere</code> <code>sdBox</code> <code>sdTorus</code> <code>sdCapsule</code> <code>opSmoothUnion</code> <code>raymarch</code> <code>normal</code></dd>
         </dl>
-        <p>A piece is a default export with a <code>create()</code> that returns its field. Drop one in <code>terminal/pieces/</code>, import it in <code>terminal/pieces/index.mjs</code>, run <code>npm run demo</code> — it appears in the CLI, in the pagination keys above, and in this page's selector, with every look, prop and style for free.</p>
+        <p data-t="eng.note">A piece is a default export with a <code>create()</code> that returns its field. Drop one in <code>terminal/pieces/</code>, import it in <code>terminal/pieces/index.mjs</code>, run <code>npm run demo</code> — it appears in the CLI, in the pagination keys above, and in this page's selector, with every look, prop and style for free.</p>
       </div>
 
       <div class="code">
-        <div class="code__bar"><span>terminal/pieces/rings.mjs</span><button class="linkish" type="button" data-copy="rings">copy</button></div>
+        <div class="code__bar"><span>terminal/pieces/rings.mjs</span><button class="linkish" type="button" data-copy="rings" data-t="btn.copy">copy</button></div>
         <pre>
 <code id="codeRings">export default {
   slug: "rings",
@@ -608,12 +615,12 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
     </div>
 
     <div class="miss">
-      <h3>What one terminal cell can't hold</h3>
+      <h3 data-t="miss.h3">What one terminal cell can't hold</h3>
       <ul>
-        <li><b>Finishing passes.</b> Glow, chroma, scanlines, curve and grain are per-pixel canvas filters. The terminal render is the crisper of the two — the trade is no halo.</li>
-        <li><b>Overlay UI.</b> The globe's place labels and the loader's percentage block are DOM sitting on the canvas. Here the loader's value moves to the status line.</li>
-        <li><b>Pixel-shape styles.</b> <code>dots</code>, <code>dither</code>, <code>tiles</code> and <code>bricks</code> draw shapes in pixels on the web; here they pick the nearest glyph ramp, so <code>halftone</code> and <code>brickMosaic</code> are approximations.</li>
-        <li><b>Layered styles.</b> One style per stage. AsciiUI can stack several.</li>
+        <li data-t="miss.1"><b>Finishing passes.</b> Glow, chroma, scanlines, curve and grain are per-pixel canvas filters. The terminal render is the crisper of the two — the trade is no halo.</li>
+        <li data-t="miss.2"><b>Overlay UI.</b> The globe's place labels and the loader's percentage block are DOM sitting on the canvas. Here the loader's value moves to the status line.</li>
+        <li data-t="miss.3"><b>Pixel-shape styles.</b> <code>dots</code>, <code>dither</code>, <code>tiles</code> and <code>bricks</code> draw shapes in pixels on the web; here they pick the nearest glyph ramp, so <code>halftone</code> and <code>brickMosaic</code> are approximations.</li>
+        <li data-t="miss.4"><b>Layered styles.</b> One style per stage. AsciiUI can stack several.</li>
       </ul>
     </div>
   </div>
@@ -622,37 +629,37 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 <section id="cli" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>The same thing in a terminal</h2>
-      <p>Zero dependencies, Node 18+, runs straight from GitHub. Every command the playground prints above — with its look flags and <code>--props</code> — reproduces what you see there.</p>
+      <h2 data-t="cli.h2">The same thing in a terminal</h2>
+      <p data-t="cli.p">Zero dependencies, Node 18+, runs straight from GitHub. Every command the playground prints above — with its look flags and <code>--props</code> — reproduces what you see there.</p>
     </div>
 
     <div class="code">
-      <div class="code__bar"><span>sh</span><button class="linkish" type="button" data-copy="sh">copy</button></div>
+      <div class="code__bar"><span>sh</span><button class="linkish" type="button" data-copy="sh" data-t="btn.copy">copy</button></div>
       <pre>
-<code id="codeSh">npx -y github:exposir/ascii-globe                    <span class="cmt"># globe, interactive</span>
-npx -y github:exposir/ascii-globe torus-knot         <span class="cmt"># any of the nine pieces</span>
+<code id="codeSh">npx -y github:exposir/ascii-globe                    <span class="cmt" data-t="cli.sh.1"># globe, interactive</span>
+npx -y github:exposir/ascii-globe torus-knot         <span class="cmt" data-t="cli.sh.2"># any of the nine pieces</span>
 npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 --preset amber
 npx -y github:exposir/ascii-globe play aurora-ribbon --palette ice --style detailed
-npx -y github:exposir/ascii-globe list               <span class="cmt"># catalogue: defaults and mouse hints</span>
-npx -y github:exposir/ascii-globe diagram flowchart  <span class="cmt"># a work diagram, live</span>
+npx -y github:exposir/ascii-globe list               <span class="cmt" data-t="cli.sh.4"># catalogue: defaults and mouse hints</span>
+npx -y github:exposir/ascii-globe diagram flowchart  <span class="cmt" data-t="cli.sh.6"># a work diagram, live</span>
 npx -y github:exposir/ascii-globe diagram trace --cols 100 --t 6
 npx -y github:exposir/ascii-globe diagrams           <span class="cmt"># flowchart · architecture · sequence · trace</span>
-npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put ascii-globe on your PATH</span></code>
+npm i -g github:exposir/ascii-globe                  <span class="cmt" data-t="cli.sh.9"># or put ascii-globe on your PATH</span></code>
 </pre>
     </div>
 
     <div class="cli__cols">
       <div class="cli__col">
-        <h3>keys</h3>
-        <p><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset — or next / previous diagram. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
+        <h3 data-t="cli.h.keys">keys</h3>
+        <p data-t="cli.p.keys"><kbd>n</kbd> / <kbd>p</kbd> next / previous piece — look flags stay, piece props reset — or next / previous diagram. <kbd>space</kbd> pauses. <kbd>q</kbd> quits and restores the terminal. Mouse drag and hover drive the piece's pointer.</p>
       </div>
       <div class="cli__col">
-        <h3>flags</h3>
-        <p><code>--preset</code> <code>--style</code> <code>--palette</code> <code>--colour</code> <code>--outlines</code> <code>--vignette</code> for the look; <code>--props '&lt;json&gt;'</code> for piece props; <code>--t</code> <code>--warmup</code> <code>--cols</code> <code>--rows</code> <code>--fps</code> <code>--still</code> for the frame.</p>
+        <h3 data-t="cli.h.flags">flags</h3>
+        <p data-t="cli.p.flags"><code>--preset</code> <code>--style</code> <code>--palette</code> <code>--colour</code> <code>--outlines</code> <code>--vignette</code> for the look; <code>--props '&lt;json&gt;'</code> for piece props; <code>--t</code> <code>--warmup</code> <code>--cols</code> <code>--rows</code> <code>--fps</code> <code>--still</code> for the frame.</p>
       </div>
       <div class="cli__col">
-        <h3>other commands</h3>
-        <p><code>diagram [name]</code> plays a work diagram and <code>diagrams</code> lists them. <code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the piece catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
+        <h3 data-t="cli.h.other">other commands</h3>
+        <p data-t="cli.p.other"><code>diagram [name]</code> plays a work diagram and <code>diagrams</code> lists them. <code>frame</code> prints one ANSI frame on stdout. <code>list</code> prints the piece catalogue. <code>web [dir]</code> copies the script-tag hero. <code>skill install</code> drops the bundled agent skill into your agent's skills directory.</p>
       </div>
     </div>
   </div>
@@ -661,13 +668,13 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 <section id="web" class="section">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Or the canvas way</h2>
-      <p>AsciiUI's own runtime is a script tag and a custom element; it draws any of its hundred-odd animations on a canvas, with glow and the rest. The repo's <code>index.html</code> is a one-file hero built on it.</p>
+      <h2 data-t="web.h2">Or the canvas way</h2>
+      <p data-t="web.p">AsciiUI's own runtime is a script tag and a custom element; it draws any of its hundred-odd animations on a canvas, with glow and the rest. The repo's <code>index.html</code> is a one-file hero built on it.</p>
     </div>
 
     <div class="web">
       <div class="code">
-        <div class="code__bar"><span>index.html</span><button class="linkish" type="button" data-copy="hero">copy</button></div>
+        <div class="code__bar"><span>index.html</span><button class="linkish" type="button" data-copy="hero" data-t="btn.copy">copy</button></div>
         <pre>
 <code id="codeHero">&lt;ascii-piece name="globe"
   props='{"lines":"#A8A399","arcColor":"#F6C21C","focus":0.5,"labels":false,"spin":12}'&gt;
@@ -676,8 +683,8 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 </pre>
       </div>
       <figure class="fig">
-        <img src="docs/preview-web.png" width="1440" height="900" loading="lazy" alt="The index.html hero: One globe, eight cities — a canvas globe at the right, headline at the left">
-        <figcaption>The hero in <code>index.html</code> — <a href="https://exposir.github.io/ascii-globe/" rel="noopener">open it live ↗</a>. <code>ascii-globe web .</code> copies it into your project.</figcaption>
+        <img src="docs/preview-web.png" width="1440" height="900" loading="lazy" alt="The index.html hero: One globe, eight cities — a canvas globe at the right, headline at the left" data-t-alt="web.alt">
+        <figcaption data-t="web.cap">The hero in <code>index.html</code> — <a href="https://exposir.github.io/ascii-globe/" rel="noopener">open it live ↗</a>. <code>ascii-globe web .</code> copies it into your project.</figcaption>
       </figure>
     </div>
   </div>
@@ -687,12 +694,12 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt"># or put 
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <p><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers.</p>
-    <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/">hero</a></p>
+    <p data-t="foot.p"><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers.</p>
+    <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/" data-t="foot.hero">hero</a></p>
   </div>
 </footer>
 
-<noscript><div class="wrap noscript">The playground runs the terminal stage in your browser and needs JavaScript. The screenshots and the CLI work without it.</div></noscript>
+<noscript><div class="wrap noscript" data-t="noscript">The playground runs the terminal stage in your browser and needs JavaScript. The screenshots and the CLI work without it.</div></noscript>
 
 <script type="module">
 // Inlined at build time by scripts/build-demo.mjs from terminal/stage.mjs + terminal/pieces/*.mjs
@@ -2399,14 +2406,167 @@ const MAX_COLS = 100;
 const FRAME_MS = 1000 / 30;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// ── language ─────────────────────────────────────────────────────────────────
+// English lives in the markup; ZH holds only the Chinese. applyLang() swaps
+// text, a few attributes, and re-renders the parts JS writes itself.
+let LANG = "en";
+const tr = (en, zh) => (LANG === "zh" ? zh : en);
+const META_EN = 'The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus four work diagrams — flowchart, architecture, sequence, trace — with looks, props and the CLI command that reproduces every frame.';
+const META_ZH = 'ascii-globe 的终端 stage 在浏览器里实时运行：九个 AsciiUI piece 加四张工作图——流程图、架构图、时序图、链路 trace——外观、参数以及复现每一帧的 CLI 命令都在页面上。';
+const TITLE_ZH = "ascii-globe — 试玩页";
+const ZH = {
+  "brand.sub": "试玩页",
+  "nav.playground": "试玩",
+  "nav.diagrams": "工作图",
+  "nav.pieces": "piece",
+  "nav.looks": "外观",
+  "nav.engine": "引擎",
+  "nav.web": "网页",
+
+  "hero.eyebrow": "terminal/stage.mjs — 浏览器里实时渲染",
+  "hero.h1": "九段动画，四张工作图，一个终端 stage。",
+  "hero.lede": "下面每一帧都是 <code>ascii-globe</code> CLI 用的那套渲染器现画的。<code>terminal/stage.mjs</code> 把一片亮度场变成字形，驱动九个 AsciiUI piece；另一套字符画布逐格摆放框、箭头和标签，画四张工作图。换 piece、改外观、拖参数——下面那条能在真终端里复现这一帧的 CLI 命令会跟着变。",
+  "hero.btn1": "玩一下终端",
+  "hero.btn2": "看四张工作图",
+  "hero.btn3": "GitHub 源码",
+
+  "screen.aria": "实时终端预览。按 n 或 p 换 piece，space 暂停，也可以用旁边的控件。",
+  "btn.copy": "复制",
+  "piece.link": "AsciiUI 原版 piece ↗",
+  "ctl.aria": "试玩控件",
+  "ctl.look": "外观",
+  "ctl.reset": "重置",
+  "ctl.preset": "预设",
+  "ctl.style": "风格",
+  "ctl.palette": "配色",
+  "ctl.outlines": "描边",
+  "ctl.vignette": "暗角",
+  "ctl.colour": "颜色",
+  "ctl.auto": "自动",
+  "ctl.flat": "纯色",
+  "ctl.props": "参数",
+  "ctl.playback": "播放",
+  "ph.ramp": "自定义 ramp，如  .oO@",
+  "ph.ramp.aria": "自定义字形 ramp",
+  "ph.stops": "自定义色标，如 #3B6CFF,#9EE7FF",
+  "ph.stops.aria": "自定义色标",
+  "aria.outlines": "描边强度",
+  "aria.vignette": "暗角强度",
+  "aria.colour": "纯色",
+  "btn.restart": "重播",
+  "btn.ansi": "复制 ANSI 帧",
+  "pb.tip": "点一下终端让它获得焦点：<kbd>n</kbd> / <kbd>p</kbd> 换 piece，<kbd>space</kbd> 暂停；鼠标移进去或按住拖动，可以驱动当前 piece。<em>重播</em> 把这个 piece 的时钟拨回起点，<em>复制 ANSI 帧</em> 把当前一帧以 24 位 ANSI 文本放进剪贴板。",
+
+  "diag.h2": "干活用的图",
+  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头。四张图都按各自的数据排版，再用动画演示流向——都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
+  "dscreen.aria": "实时终端图。按 n 或 p 换图，space 暂停，也可以在旁边的列表里选。",
+  "dlist.aria": "工作图",
+
+  "pieces.h2": "九个 piece",
+  "pieces.p": "每个都是 AsciiUI 原版 piece 的 field 函数逐行移植。下面的截图是 CLI 在 120 × 34 下渲染的真实终端帧——点 <em>在终端里播放</em> 就把同一个 piece 装进上面的终端。",
+  "btn.play": "在终端里播放 ↑",
+  "piece.globe": "经纬线构成的玻璃球体，八个城市由带脉冲的弧线相连。拖动可以转它。",
+  "piece.starfield": "星星从灭点涌出，从细点长成亮字形，最近的几颗拖出尾迹。灭点会朝鼠标方向偏。",
+  "piece.matrix-rain": "字符列分两个深度下落，每列一个亮头，尾巴渐渐淡成小点，底下铺一层淡淡的点阵。",
+  "piece.pulse-wave": "多带谐波——也可以切成频谱柱或单条飘带——自己会呼吸，还会朝鼠标方向倾。点一下打出一道脉冲。",
+  "piece.torus-knot": "用光线步进画的 3D 环面结，每个盲文子点单独采样，带高光和发亮的边缘。拖动旋转，松手有惯性。",
+  "piece.terrain-wave": "透视视角下的山脊和等高线，由多层噪声雕出来。鼠标掠过地平线一带，会在那里抬起一个隆起。",
+  "piece.aurora-ribbon": "域扭曲的极光帘幕，三色渐变，折叠又闪动。鼠标扫过会给光带送去一阵微风。",
+  "piece.solar-eclipse": "日全食：乱流状的放射日冕丝、钻石环耀斑和深空星点。移动鼠标能把耀斑沿日缘挪位置。",
+  "piece.orbit-loader": "一圈倾斜的字符环，按实际进度顺时针填充：给它一个 0–1 的值，或者让它按时长自己跑。百分比显示在状态栏。",
+  "alt.globe": "globe：终端里的线框球体，带城市点和脉冲弧线",
+  "alt.starfield": "starfield：亮星拖着尾迹从灭点飞出",
+  "alt.matrix-rain": "matrix-rain：两深度的绿色字符列下落",
+  "alt.pulse-wave": "pulse-wave：朝鼠标方向倾斜的盲文谐波带",
+  "alt.torus-knot": "torus-knot：盲文画出的 3D 环面结，带发光边缘",
+  "alt.terrain-wave": "terrain-wave：带等高线的透视山脊，正在抬起一处隆起",
+  "alt.aurora-ribbon": "aurora-ribbon：横跨画面、带虹彩的折叠幕帘",
+  "alt.solar-eclipse": "solar-eclipse：暗盘、放射日冕丝和一记钻石环耀斑",
+  "alt.orbit-loader": "orbit-loader：一圈倾斜的字符环，填了一部分，写着 Loading 64%",
+
+  "looks.h2": "外观：风格、配色、收尾",
+  "looks.p": "一套 look 是四个互相独立的决定：风格（亮度怎么变成字形）、配色（亮度怎么变成颜色）、描边和暗角。预设把这四样打包，每一项又都能单独覆盖——在上面面板里改，或者在 CLI 里加 flag。",
+  "looks.cap": "同一个球体，六种 look，由 <code>terminal/stage.mjs</code> 渲染。上排：<code>signal</code>、<code>amber</code>、<code>oldMonitor</code>。下排：<code>trueColour</code>（70 字形 ramp）、<code>mono --style blocks</code>、<code>trueColour --style braille</code>。",
+  "looks.alt": "同一个球体的六种 look：signal、amber、oldMonitor、trueColour、mono blocks、trueColour braille",
+  "looks.dt.presets": "预设",
+  "looks.dd.presets": "<code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code>——AsciiUI 的预设全在这，只少一个 <code>printedPage</code>：纸上黑字放到暗色终端里读不出来。",
+  "looks.dt.styles": "风格",
+  "looks.dd.styles": "<code>classic</code>（10 级 ramp）· <code>detailed</code>（70 个字形，墨量从低到高）· <code>blocks</code>（<code>░▒▓█</code>）· <code>braille</code>（每格 2 × 4 个点）· <code>sparse</code>（矩阵雨那一刀：阈值以下基本只剩尘点）· <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code>——或者自己写一条：<code>\" .oO@\"</code>。",
+  "looks.dt.palettes": "配色",
+  "looks.dd.palettes": "<code>source</code> 沿用 piece 自己的颜色；<code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> 把亮度映射到色标上——也可以给自定义的：<code>\"#3B6CFF,#9EE7FF\"</code>。",
+  "looks.dt.finish": "收尾",
+  "looks.dd.finish": "<code>--outlines 0..1</code> 走一遍 Sobel，把强边缘换成 <code>- \\ | /</code> 笔画（ramp 和 sparse 风格）。<code>--vignette 0..1</code> 压暗四角。<code>--colour '#ffcc00'</code> 让所有亮格只用一个颜色，忽略配色。",
+
+  "engine.h2": "渲染是怎么走的",
+  "engine.p": "上面没有一段是录像。一个 field 函数填出一格格的亮度和颜色，stage 再把它们变成字形——每一帧都在这页里现算。CLI 跑的是同一个循环，只是把 span 换成 24 位 ANSI。",
+  "pipe.field": "每个 piece 一个函数，把采样网格填满：<code>lum</code>、<code>r g b</code>，可选 <code>alpha</code>、<code>layer</code>、<code>depth</code>。投影、噪声和阈值都跟 AsciiUI 原版 piece 一致。",
+  "pipe.sample.b": "一格，或 2 × 4 个点",
+  "pipe.sample": "ramp 风格每格读一个采样。braille 风格每格采 2 × 4 个点、对八个点分别取阈值，所以 field 跑在八倍分辨率上。",
+  "pipe.glyph": "亮度按风格的 ramp 挑一个字形；sparse 把低亮度那一段切成尘点；Sobel 一遍把强边缘换成 <code>- \\ | /</code> 笔画。",
+  "pipe.colour.b": "配色表或原色",
+  "pipe.colour": "配色表用一张 256 级的查找表把亮度映射成颜色；<code>source</code> 保留 piece 自己的颜色。<code>alpha</code> 和暗角再按比例缩放。",
+  "pipe.emit.b": "CLI 发 ANSI，这里写 span",
+  "pipe.emit": "CLI 对帧做差分，只把变了的格子写成 ANSI。这一页把同样的格子每个写进一个 span——文字放多大都清楚，<em>复制 ANSI 帧</em> 给你的就是 CLI 的原样输出。",
+  "eng.h3": "field 里能拿到什么",
+  "ctx.dt.arrays": "数组",
+  "ctx.arrays": "<code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code>（到相机的距离，没有则 −1）",
+  "ctx.dt.scalars": "标量",
+  "ctx.scalars": "<code>cols</code> <code>rows</code>（braille 下是格数的 2× 和 4×）· <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code>",
+  "ctx.dt.pointer": "指针",
+  "ctx.pointer": "<code>{ x, y, down, inside }</code>，单位是 field 坐标——braille 的 piece 按点而不是按格取坐标，所以同一套坐标对所有风格通用",
+  "ctx.dt.helpers": "工具函数",
+  "eng.note": "一个 piece 就是一个 default export，<code>create()</code> 返回它的 field。把它放进 <code>terminal/pieces/</code>，在 <code>terminal/pieces/index.mjs</code> 里 import，再跑 <code>npm run demo</code>——CLI、上面那组翻页键和这页的选择器里都会出现它，所有外观、参数和风格自动可用。",
+  "miss.h3": "一个终端格装不下的东西",
+  "miss.1": "<b>后期滤镜。</b>光晕、色散、扫描线、曲率、颗粒都是逐像素的 canvas 滤镜。终端版是两者里更利落的那个——代价是没有那圈光晕。",
+  "miss.2": "<b>浮层 UI。</b>地球上的城市名、加载环上的百分比大字，是盖在 canvas 上的 DOM。这里的处理是把加载器的数值挪到状态栏。",
+  "miss.3": "<b>像素形状风格。</b><code>dots</code>、<code>dither</code>、<code>tiles</code>、<code>bricks</code> 在网页上是用像素画形状；这里退回到最接近的字形 ramp，所以 <code>halftone</code> 和 <code>brickMosaic</code> 只是近似。",
+  "miss.4": "<b>叠加风格。</b>一个 stage 只用一种风格；AsciiUI 可以叠好几层。",
+
+  "cli.h2": "在终端里跑同一件事",
+  "cli.p": "零依赖，Node 18+，直接从 GitHub 跑。上面试玩区打出的每一条命令——连同外观 flag 和 <code>--props</code>——都能在真终端里复现你看到的画面。",
+  "cli.sh.1": "# globe，交互",
+  "cli.sh.2": "# 九个 piece 任选",
+  "cli.sh.4": "# 目录：默认值和鼠标操作",
+  "cli.sh.6": "# 一张工作图，实时播放",
+  "cli.sh.9": "# 或者把 ascii-globe 装进 PATH",
+  "cli.h.keys": "键位",
+  "cli.h.flags": "参数",
+  "cli.h.other": "其他命令",
+  "cli.p.keys": "<kbd>n</kbd> / <kbd>p</kbd> 下一个 / 上一个 piece——外观 flag 保留，piece 参数重置；在工作图里则是下一张 / 上一张。<kbd>space</kbd> 暂停。<kbd>q</kbd> 退出并恢复终端。鼠标拖动和悬停驱动 piece 的指针。",
+  "cli.p.flags": "<code>--preset</code> <code>--style</code> <code>--palette</code> <code>--colour</code> <code>--outlines</code> <code>--vignette</code> 管外观；<code>--props '&lt;json&gt;'</code> 传 piece 参数；<code>--t</code>、<code>--warmup</code>、<code>--cols</code>、<code>--rows</code>、<code>--fps</code>、<code>--still</code> 管这一帧。",
+  "cli.p.other": "<code>diagram [name]</code> 实时播放一张工作图，<code>diagrams</code> 列出它们。<code>frame</code> 把一帧 ANSI 打到 stdout。<code>list</code> 列 piece 目录。<code>web [dir]</code> 拷出 script 标签版 hero。<code>skill install</code> 把自带的 agent skill 放进你的 skills 目录。",
+
+  "web.h2": "或者走 canvas 那条路",
+  "web.p": "AsciiUI 自己的运行时就是一个 script 标签加一个自定义元素；它把它那一百多个动画画在 canvas 上，带光晕和各种后期。仓库里的 <code>index.html</code> 就是用它搭的单文件 hero。",
+  "web.alt": "index.html 的 hero：一个球，八座城——右边是 canvas 画的球体，左边是大标题",
+  "web.cap": "<code>index.html</code> 里的 hero——<a href=\"https://exposir.github.io/ascii-globe/\" rel=\"noopener\">在线看 ↗</a>。<code>ascii-globe web .</code> 能把它拷进你的项目。",
+
+  "foot.p": "<b>ascii-globe</b> — MIT。九个 piece 和它们的数学来自 <a href=\"https://asciiui.site\" rel=\"noopener\">AsciiUI</a>（也是 MIT）；<code>terminal/stage.mjs</code> 把它的 <code>core.ts</code> 缩到「一个字符格能显示的部分」，<code>terminal/diagrams/</code> 则加了套字符画布来画框、箭头和标签。这一页由 <code>scripts/build-demo.mjs</code> 构建，两套渲染器都内联在里面。",
+  "foot.hero": "网页 hero",
+  "noscript": "试玩页在浏览器里跑终端 stage，需要 JavaScript。截图和 CLI 不受影响。",
+
+  "diag.flowchart.name": "请求流程图",
+  "diag.flowchart.desc": "一个 API 请求走一遍决策流——鉴权、配额、缓存、库存——四种情况各跑一遍，得到四种结果。token 按每次实际走的分支移动，走过的框和边留下痕迹。",
+  "diag.flowchart.blurb": "一次请求，四种结果。token 按每次实际走的分支移动，图上留着走过的痕迹。",
+  "diag.architecture.name": "请求架构图",
+  "diag.architecture.desc": "四层结构——clients、edge、services、data——里的一次结算请求。每一跳点亮它的组件、留下箭头，并把耗时加到它所在的那一层上。",
+  "diag.architecture.blurb": "一次结算请求穿过 clients、edge、services、data。每一跳的耗时记在它发生的那一层。",
+  "diag.sequence.name": "下单时序图",
+  "diag.sequence.desc": "一次下单经过六个参与者——client、gateway、orders、inventory、payments、kafka。调用画实线，回复虚线回来，异步事件从末尾发出；生命线和交叉点始终对齐。",
+  "diag.sequence.blurb": "一次下单经过六个服务。调用画进来，回复虚线回去，事件异步发出。",
+  "diag.trace.name": "请求链路图",
+  "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，条宽按时长缩放，在播放头下依次生长；关键路径用琥珀色标出。",
+  "diag.trace.blurb": "一次慢请求画成瀑布图。条在播放头下生长；关键路径是琥珀色。",
+};
+
 const HINTS = {
-  globe: "drag to spin",
-  "torus-knot": "drag to spin",
-  starfield: "move to steer",
-  "pulse-wave": "move to lean · click for a pulse",
-  "terrain-wave": "move to raise a swell",
-  "aurora-ribbon": "move to send a breeze",
-  "solar-eclipse": "move to shift the flare",
+  globe: ["drag to spin", "拖动旋转"],
+  "torus-knot": ["drag to spin", "拖动旋转"],
+  starfield: ["move to steer", "移动改飞行方向"],
+  "pulse-wave": ["move to lean · click for a pulse", "移动让它倾 · 点一下打脉冲"],
+  "terrain-wave": ["move to raise a swell", "移动抬起一处隆起"],
+  "aurora-ribbon": ["move to send a breeze", "移动吹一阵微风"],
+  "solar-eclipse": ["move to shift the flare", "移动挪动耀斑"],
 };
 
 const PROP_SCHEMA = {
@@ -2478,7 +2638,7 @@ const PROP_SCHEMA = {
 };
 
 const PROP_NOTES = {
-  globe: "places and arcs are arrays — edit them in --props or terminal/pieces/globe.mjs.",
+  globe: ["places and arcs are arrays — edit them in --props or terminal/pieces/globe.mjs.", "places 和 arcs 是数组——在 --props 里改，或改 terminal/pieces/globe.mjs。"],
 };
 
 // ── state ────────────────────────────────────────────────────────────────────
@@ -2602,14 +2762,14 @@ function styleLabel() {
 function updateStatusText(force = false) {
   let main, hint;
   if (paused) {
-    main = "paused";
-    hint = " · space plays · n/p piece";
+    main = tr("paused", "已暂停");
+    hint = tr(" · space plays · n/p piece", " · space 播放 · n/p 换片");
   } else {
     const lk = stage.look;
     const parts = [piece.slug, `${lk.preset}/${styleLabel()}`];
     if (piece.readout) { const r = piece.readout({ ...piece.props, ...state.props }, t); if (r) parts.push(r); }
     main = parts.join(" · ");
-    hint = (HINTS[piece.slug] ? " · " + HINTS[piece.slug] : "") + " · n/p · space";
+    hint = (HINTS[piece.slug] ? " · " + tr(...HINTS[piece.slug]) : "") + " · n/p · space";
   }
   if (force || main !== lastMain) { lastMain = main; $("#statusMain").textContent = main; }
   if (force || hint !== lastHint) { lastHint = hint; $("#statusHint").textContent = hint; }
@@ -2618,8 +2778,9 @@ function updateStatusText(force = false) {
 let fps = 0, msAvg = 0;
 function updateStat() {
   const el = $("#termStat");
-  if (paused) el.textContent = `paused · ${cols}×${rows} cells`;
-  else el.textContent = `${fps ? Math.round(fps) : "—"} fps · ${cols}×${rows} cells · ${msAvg ? msAvg.toFixed(1) : "–"} ms`;
+  const cells = tr(" cells", " 格");
+  if (paused) el.textContent = `${tr("paused", "已暂停")} · ${cols}×${rows}${cells}`;
+  else el.textContent = `${fps ? Math.round(fps) : "—"} fps · ${cols}×${rows}${cells} · ${msAvg ? msAvg.toFixed(1) : "–"} ms`;
 }
 
 // ── the loop ─────────────────────────────────────────────────────────────────
@@ -2683,7 +2844,7 @@ function renderPieces() {
 
 function renderPieceMeta() {
   $("#termTitle").textContent = `ascii-globe — ${piece.name}`;
-  $("#pieceLine").textContent = piece.description;
+  $("#pieceLine").textContent = tr(piece.description, ZH[`piece.${piece.slug}`] || piece.description);
   $("#pieceLink").href = `https://asciiui.site/animations/${piece.slug}`;
 }
 
@@ -2764,21 +2925,21 @@ function syncFinish() {
 
 function renderLookUI() {
   const lk = resolveLook(piece, state.look), o = state.look;
-  const auto = (title) => ({ value: undefined, label: "auto", title });
-  chips($("#chipsPreset"), [auto(`piece default: ${piece.preset}`), ...PRESET_NAMES.map((n) => ({ value: n, label: n }))], o.preset, (v) => setLook("preset", v));
-  const sItems = [auto(`resolves to: ${lk.style.name}`), ...STYLE_NAMES.map((n) => ({ value: n, label: n }))];
-  if (o.style !== undefined && !STYLES[o.style]) sItems.push({ value: o.style, label: "custom", title: `ramp: ${o.style}` });
+  const auto = (title) => ({ value: undefined, label: tr("auto", "自动"), title });
+  chips($("#chipsPreset"), [auto(tr(`piece default: ${piece.preset}`, `piece 默认：${piece.preset}`)), ...PRESET_NAMES.map((n) => ({ value: n, label: n }))], o.preset, (v) => setLook("preset", v));
+  const sItems = [auto(tr(`resolves to: ${lk.style.name}`, `解析为：${lk.style.name}`)), ...STYLE_NAMES.map((n) => ({ value: n, label: n }))];
+  if (o.style !== undefined && !STYLES[o.style]) sItems.push({ value: o.style, label: tr("custom", "自定义"), title: tr(`ramp: ${o.style}`, `ramp：${o.style}`) });
   chips($("#chipsStyle"), sItems, o.style, (v) => setLook("style", v));
-  const pItems = [auto(`resolves to: ${paletteLabel(lk.palette)}`), ...PALETTE_NAMES.map((n) => ({ value: n, label: n }))];
-  if (o.palette !== undefined && !PALETTES[o.palette]) pItems.push({ value: o.palette, label: "custom", title: o.palette });
+  const pItems = [auto(tr(`resolves to: ${paletteLabel(lk.palette)}`, `解析为：${paletteLabel(lk.palette)}`)), ...PALETTE_NAMES.map((n) => ({ value: n, label: n }))];
+  if (o.palette !== undefined && !PALETTES[o.palette]) pItems.push({ value: o.palette, label: tr("custom", "自定义"), title: o.palette });
   chips($("#chipsPalette"), pItems, o.palette, (v) => setLook("palette", v));
 
   syncFinish();
 
   let txt = `${lk.preset} · ${styleLabel()} · ${paletteLabel(lk.palette)}`;
-  if (lk.outlines) txt += ` · outlines ${lk.outlines.toFixed(2)}`;
-  if (lk.vignette) txt += ` · vignette ${lk.vignette.toFixed(2)}`;
-  if (lk.colour) txt += ` · colour ${normHex(lk.colour)}`;
+  if (lk.outlines) txt += ` · ${tr("outlines", "描边")} ${lk.outlines.toFixed(2)}`;
+  if (lk.vignette) txt += ` · ${tr("vignette", "暗角")} ${lk.vignette.toFixed(2)}`;
+  if (lk.colour) txt += ` · ${tr("colour", "单色")} ${normHex(lk.colour)}`;
   $("#lookNow").textContent = `→ ${txt}`;
   syncCustomInputs();
 }
@@ -2834,7 +2995,7 @@ function propRow(s) {
       ci = document.createElement("input");
       ci.type = "checkbox";
       ci.checked = state.props[s.k] !== undefined;
-      wrap.append(ci, ` ${s.flag || "hold"}`);
+      wrap.append(ci, ` ${s.flag ? tr(s.flag, "固定") : tr("hold", "固定")}`);
       row.appendChild(wrap);
     }
     const rng = document.createElement("input");
@@ -2845,7 +3006,7 @@ function propRow(s) {
     rng.disabled = !!s.optional && state.props[s.k] === undefined;
     const out = document.createElement("output");
     out.className = "num";
-    out.textContent = s.optional && state.props[s.k] === undefined ? "auto" : fmtNum(v);
+    out.textContent = s.optional && state.props[s.k] === undefined ? tr("auto", "自动") : fmtNum(v);
     rng.addEventListener("input", () => {
       out.textContent = fmtNum(+rng.value);
       set(+rng.value);
@@ -2859,7 +3020,7 @@ function propRow(s) {
           out.textContent = fmtNum(val);
           set(val);
         } else {
-          out.textContent = "auto";
+          out.textContent = tr("auto", "自动");
           unset();
         }
       });
@@ -2877,8 +3038,8 @@ function propRow(s) {
     ci.setAttribute("aria-label", s.k);
     const out = document.createElement("span");
     out.className = "num";
-    out.textContent = v ? "on" : "off";
-    ci.addEventListener("change", () => { out.textContent = ci.checked ? "on" : "off"; set(ci.checked); });
+    out.textContent = tr(v ? "on" : "off", v ? "开" : "关");
+    ci.addEventListener("change", () => { out.textContent = tr(ci.checked ? "on" : "off", ci.checked ? "开" : "关"); set(ci.checked); });
     wrap.appendChild(ci);
     row.append(wrap, out);
     return row;
@@ -2935,7 +3096,7 @@ function renderProps() {
   const note = PROP_NOTES[piece.slug];
   const noteEl = $("#propsNote");
   noteEl.hidden = !note;
-  noteEl.textContent = note || "";
+  noteEl.textContent = note ? tr(note[0], note[1]) : "";
   syncPropsReset();
 }
 
@@ -2979,7 +3140,7 @@ async function copyText(text, btn) {
     try { ok = document.execCommand("copy"); } catch {}
     ta.remove();
   }
-  if (btn) flash(btn, ok ? "copied" : "select & copy");
+  if (btn) flash(btn, ok ? tr("copied", "已复制") : tr("select & copy", "请手动复制"));
   return ok;
 }
 
@@ -2993,7 +3154,7 @@ function flash(btn, text) {
 
 // ── playback ─────────────────────────────────────────────────────────────────
 function syncPause() {
-  $("#btnPauseLabel").textContent = paused ? "play" : "pause";
+  $("#btnPauseLabel").textContent = paused ? tr("play", "播放") : tr("pause", "暂停");
   $("#btnPause").setAttribute("aria-pressed", String(paused));
 }
 
@@ -3100,6 +3261,7 @@ function bindControls() {
     updateStatusText(true);
   });
 
+  $("#langBtn").addEventListener("click", () => applyLang(LANG === "zh" ? "en" : "zh"));
   $("#btnPause").addEventListener("click", () => setPaused(!paused));
   $("#btnRestart").addEventListener("click", restart);
   $("#btnAnsi").addEventListener("click", () => copyText(plainFrame(stage.st), $("#btnAnsi")));
@@ -3156,30 +3318,41 @@ function drawDiagram(step = 0) {
   diag.draw(dcanvas, dtime);
   blit(dsurf, dcanvas.st);
   const st = diag.status ? diag.status(dtime) : `${diag.slug} · ${diag.duration.toFixed(1)} s loop`;
-  const text = (dscrollEl.scrollWidth > dscrollEl.clientWidth + 1 ? "scroll sideways → · " : "") + st;
+  const text = (dscrollEl.scrollWidth > dscrollEl.clientWidth + 1 ? tr("scroll sideways → · ", "左右滑动 → · ") : "") + st;
   if (text !== lastD) { lastD = text; $("#dStatus").textContent = text; }
 }
 
 function updateDStat() {
   const el = $("#dStat");
-  if (dpaused) el.textContent = `paused · ${dcols}×${drows} cells`;
-  else el.textContent = `${dFps ? Math.round(dFps) : "—"} fps · ${dcols}×${drows} cells · ${dMs ? dMs.toFixed(1) : "–"} ms`;
+  const cells = tr(" cells", " 格");
+  if (dpaused) el.textContent = `${tr("paused", "已暂停")} · ${dcols}×${drows}${cells}`;
+  else el.textContent = `${dFps ? Math.round(dFps) : "—"} fps · ${dcols}×${drows}${cells} · ${dMs ? dMs.toFixed(1) : "–"} ms`;
 }
+
+const diagZh = (d) => { const k = `diag.${d.slug}`; return { name: ZH[`${k}.name`], desc: ZH[`${k}.desc`], blurb: ZH[`${k}.blurb`] }; };
 
 function renderDiagrams() {
   const host = $("#dlist");
   host.replaceChildren();
   for (const d of DIAGRAMS) {
+    const z = diagZh(d);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ditem";
     b.setAttribute("aria-pressed", String(d.slug === diag.slug));
-    const t = document.createElement("b"); t.textContent = d.name;
-    const s = document.createElement("span"); s.textContent = D_BLURB[d.slug] || d.description;
+    const t = document.createElement("b"); t.textContent = tr(d.name, z.name || d.name);
+    const s = document.createElement("span"); s.textContent = tr(D_BLURB[d.slug] || d.description, z.blurb || D_BLURB[d.slug] || d.description);
     b.append(t, s);
     b.addEventListener("click", () => selectDiagram(d.slug));
     host.appendChild(b);
   }
+}
+
+function syncDiagramText() {
+  const z = diagZh(diag);
+  $("#dTitle").textContent = `ascii-globe — ${tr(diag.name, z.name || diag.name)}`;
+  $("#dCmd").textContent = `npx -y github:exposir/ascii-globe diagram ${diag.slug}`;
+  $("#dLine").textContent = tr(diag.description, z.desc || diag.description);
 }
 
 function selectDiagram(slug) {
@@ -3190,9 +3363,7 @@ function selectDiagram(slug) {
   dLast = performance.now(); dLastPaint = 0;
   lastD = "";
   renderDiagrams();
-  $("#dTitle").textContent = `ascii-globe — ${next.name}`;
-  $("#dCmd").textContent = `npx -y github:exposir/ascii-globe diagram ${next.slug}`;
-  $("#dLine").textContent = next.description;
+  syncDiagramText();
   drawDiagram(0);
   updateDStat();
 }
@@ -3203,7 +3374,7 @@ function stepDiagram(dir) {
 }
 
 function syncDPause() {
-  $("#dPauseLabel").textContent = dpaused ? "play" : "pause";
+  $("#dPauseLabel").textContent = dpaused ? tr("play", "播放") : tr("pause", "暂停");
   $("#dPause").setAttribute("aria-pressed", String(dpaused));
 }
 
@@ -3225,6 +3396,57 @@ function bindDiagram() {
   $("#dPause").addEventListener("click", () => setDPaused(!dpaused));
   $("#dRestart").addEventListener("click", () => { dtime = 0; dLast = performance.now(); dLastPaint = 0; drawDiagram(0); });
   $("#dAnsi").addEventListener("click", () => copyText(plainFrame(dcanvas.st), $("#dAnsi")));
+}
+
+// ── language switch ──────────────────────────────────────────────────────────
+const EN_HTML = new Map();
+const META = $('meta[name="description"]');
+const TITLE_EN = document.title;
+
+function applyLang(lang, save = true) {
+  LANG = lang === "zh" ? "zh" : "en";
+  root.lang = LANG === "zh" ? "zh-CN" : "en";
+
+  // a copy button caught mid-flash: put its real label back before caching it
+  for (const el of $$("[data-t]")) {
+    if (el.dataset.label) { clearTimeout(el._t); el.textContent = el.dataset.label; delete el.dataset.label; el.classList.remove("done"); }
+  }
+  for (const el of $$("[data-t]")) {
+    if (!EN_HTML.has(el)) EN_HTML.set(el, el.innerHTML);
+    el.innerHTML = LANG === "zh" ? (ZH[el.dataset.t] ?? EN_HTML.get(el)) : EN_HTML.get(el);
+  }
+  for (const el of $$("[data-t-aria]")) {
+    if (el.dataset.enAria === undefined) el.dataset.enAria = el.getAttribute("aria-label") || "";
+    el.setAttribute("aria-label", LANG === "zh" ? (ZH[el.dataset.tAria] ?? el.dataset.enAria) : el.dataset.enAria);
+  }
+  for (const el of $$("[data-t-ph]")) {
+    if (el.dataset.enPh === undefined) el.dataset.enPh = el.getAttribute("placeholder") || "";
+    el.setAttribute("placeholder", LANG === "zh" ? (ZH[el.dataset.tPh] ?? el.dataset.enPh) : el.dataset.enPh);
+  }
+  for (const el of $$("[data-t-alt]")) {
+    if (el.dataset.enAlt === undefined) el.dataset.enAlt = el.getAttribute("alt") || "";
+    el.setAttribute("alt", LANG === "zh" ? (ZH[el.dataset.tAlt] ?? el.dataset.enAlt) : el.dataset.enAlt);
+  }
+  document.title = LANG === "zh" ? TITLE_ZH : TITLE_EN;
+  if (META) META.setAttribute("content", LANG === "zh" ? META_ZH : META_EN);
+
+  const btn = $("#langBtn");
+  btn.textContent = tr("中文", "EN");
+  btn.setAttribute("aria-label", tr("切换到中文", "Switch to English"));
+
+  renderPieceMeta();
+  renderProps();
+  renderLookUI();
+  renderDiagrams();
+  syncDiagramText();
+  syncPause();
+  syncDPause();
+  lastD = "";
+  drawDiagram(0);
+  updateStatusText(true);
+  updateStat();
+  updateDStat();
+  if (save) { try { localStorage.setItem("ag-lang", LANG); } catch {} }
 }
 
 // ── init ─────────────────────────────────────────────────────────────────────
@@ -3270,6 +3492,11 @@ function init() {
     dLast = performance.now();
     dLastPaint = 0;
   }, { threshold: 0.01 }).observe($("#dterm"));
+
+  let saved = null;
+  try { saved = localStorage.getItem("ag-lang"); } catch {}
+  const initLang = saved || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+  applyLang(initLang, false);
 
   requestAnimationFrame(tick);
 }

@@ -29,6 +29,9 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 - the CLI command that reproduces the current frame is printed under the terminal and updates as you go; *copy ANSI frame* puts the exact `frame` output on your clipboard
 - the clock, frame counter and params are the stage's, so `frame` at the same `--t` prints the same bytes
 - a second terminal below it runs the four diagrams — pick one, pause, restart, or copy its ANSI frame; the bytes match `ascii-globe diagram <name> --cols 100 --rows 28 --t <posterT>`, and on narrow screens the frame scrolls sideways instead of shrinking below its minimum width
+- the page speaks English and Chinese: the `中文` / `EN` button in the top bar swaps the labels, the copy, the piece and diagram descriptions — the terminal output itself stays the CLI's own. The choice is remembered; a `zh-CN` browser opens in Chinese
+
+<p><img src="docs/preview-zh.png" width="760" alt="the playground in Chinese: 九段动画，四张工作图，一个终端 stage"></p>
 
 `node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs`, `terminal/diagrams/*.mjs` and `scripts/demo/template.html` — edit those, not the built file.
 
