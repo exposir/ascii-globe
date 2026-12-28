@@ -36,6 +36,11 @@ a:hover { text-decoration-color: var(--accent); }
 img { display: block; max-width: 100%; height: auto; }
 button, input, select { font: inherit; color: inherit; }
 code, pre, kbd { font-family: var(--mono); }
+/* inline code is a token — never break it at a hyphen or across lines */
+p code, li code, dd code, figcaption code, kbd { white-space: nowrap; }
+.nw { white-space: nowrap; }
+p, li, dd, figcaption, h1, h2, h3 { text-wrap: pretty; }
+p em { font-style: normal; color: var(--accent); }
 ::selection { background: rgba(246, 194, 28, .22); }
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 .wrap { width: min(100% - 40px, var(--wide)); margin-inline: auto; }
@@ -55,7 +60,13 @@ code, pre, kbd { font-family: var(--mono); }
 .gh:hover { border-color: var(--dim); color: var(--ink); }
 .top__acts { display: flex; align-items: center; gap: 8px; flex: none; }
 button.gh { background: transparent; cursor: pointer; line-height: 1.35; }
-@media (max-width: 860px) { .nav { display: none; } }
+@media (max-width: 860px) {
+  .top__in { height: auto; flex-wrap: wrap; row-gap: 0; column-gap: 10px; }
+  .brand { padding: 13px 0; }
+  .nav { order: 3; flex: 1 0 100%; display: flex; gap: 18px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; font-size: 12.5px; }
+}
 @media (max-width: 430px) { .brand span, .brand i { display: none; } }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */
@@ -278,7 +289,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 .foot code { font-size: 11.5px; }
 .foot__links { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
 @media (max-width: 430px) { .foot__links { white-space: normal; } }
-.foot__links a { color: var(--dim); text-decoration: none; }
+.foot__links a { color: var(--dim); text-decoration: none; white-space: nowrap; }
 .foot__links a:hover { color: var(--ink); }
 
 .noscript { margin: 24px 0; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 10px; color: var(--soft); font-size: 14px; }
@@ -438,7 +449,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
   <div class="wrap">
     <div class="sec-head">
       <h2 data-t="pieces.h2">The nine pieces</h2>
-      <p data-t="pieces.p">Each one is the AsciiUI piece's field function, ported line for line. The shots below are real terminal frames rendered by the CLI at 120 × 34 — pick <em>play in terminal</em> to load the same piece into the terminal above.</p>
+      <p data-t="pieces.p">Each one is the AsciiUI piece's field function, ported line for line. The shots below are real terminal frames rendered by the CLI at <span class="nw">120 × 34</span> — hit <em>play in terminal</em> to load the same piece into the terminal above.</p>
     </div>
 
     <div class="gal">
@@ -535,7 +546,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
         <dt data-t="looks.dt.presets">presets</dt>
         <dd data-t="looks.dd.presets"><code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code> — all of AsciiUI's except <code>printedPage</code>: ink on paper has no dark-terminal reading.</dd>
         <dt data-t="looks.dt.styles">styles</dt>
-        <dd data-t="looks.dd.styles"><code>classic</code> (a 10-step ramp) · <code>detailed</code> (70 glyphs, low ink to high) · <code>blocks</code> (<code>░▒▓█</code>) · <code>braille</code> (2 × 4 dots per cell) · <code>sparse</code> (the digital-rain cut: below the threshold, mostly dust) · <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code> — or any ramp you like: <code>" .oO@"</code>.</dd>
+        <dd data-t="looks.dd.styles"><code>classic</code> (a 10-step ramp) · <code>detailed</code> (70 glyphs, low ink to high) · <code>blocks</code> (<code>░▒▓█</code>) · <code>braille</code> (<span class="nw">2 × 4</span> dots per cell) · <code>sparse</code> (the digital-rain cut: below the threshold, mostly dust) · <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code> — or any ramp you like: <code>" .oO@"</code>.</dd>
         <dt data-t="looks.dt.palettes">palettes</dt>
         <dd data-t="looks.dd.palettes"><code>source</code> keeps the piece's own colours; <code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> map luminance through colour stops — or give your own: <code>"#3B6CFF,#9EE7FF"</code>.</dd>
         <dt data-t="looks.dt.finish">finish</dt>
@@ -560,8 +571,8 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
       </li>
       <li>
         <span class="pipe__n">sample</span>
-        <b data-t="pipe.sample.b">one cell, or 2 × 4 dots</b>
-        <p data-t="pipe.sample">Ramp styles read one sample per cell. Braille styles sample 2 × 4 per cell and threshold the eight dots, so the field runs at eight times the resolution.</p>
+        <b data-t="pipe.sample.b">one cell, or <span class="nw">2 × 4</span> dots</b>
+        <p data-t="pipe.sample">Ramp styles read one sample per cell. Braille styles sample <span class="nw">2 × 4</span> per cell and threshold the eight dots, so the field runs at eight times the resolution.</p>
       </li>
       <li>
         <span class="pipe__n">glyph</span>
@@ -584,7 +595,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
       <div>
         <h3 data-t="eng.h3">What a field gets</h3>
         <dl class="ctxlist">
-          <dt data-t="ctx.dt.arrays">arrays</dt><dd data-t="ctx.arrays"><code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code> (camera distance, or −1)</dd>
+          <dt data-t="ctx.dt.arrays">arrays</dt><dd data-t="ctx.arrays"><code>lum</code> <span class="nw">0–1</span> · <code>r</code> <code>g</code> <code>b</code> <span class="nw">0–255</span> · <code>alpha</code> <span class="nw">0–1</span> · <code>layer</code> · <code>depth</code> (camera distance, or −1)</dd>
           <dt data-t="ctx.dt.scalars">scalars</dt><dd data-t="ctx.scalars"><code>cols</code> <code>rows</code> (2× and 4× the cell counts in braille) · <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code></dd>
           <dt data-t="ctx.dt.pointer">pointer</dt><dd data-t="ctx.pointer"><code>{ x, y, down, inside }</code> in field units — braille pieces address dots, not cells, so the same coordinates work for every style</dd>
           <dt data-t="ctx.dt.helpers">helpers</dt><dd><code>hash</code> <code>rand</code> <code>clamp</code> <code>mix</code> <code>smoothstep</code> <code>ease</code> <code>fbm</code> <code>noise2</code> <code>noise3</code> <code>hsl</code> <code>v3</code> <code>sdSphere</code> <code>sdBox</code> <code>sdTorus</code> <code>sdCapsule</code> <code>opSmoothUnion</code> <code>raymarch</code> <code>normal</code></dd>
@@ -694,7 +705,7 @@ npm i -g github:exposir/ascii-globe                  <span class="cmt" data-t="c
 
 <footer class="foot">
   <div class="wrap foot__in">
-    <p data-t="foot.p"><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers.</p>
+    <p data-t="foot.p"><b>ascii-globe</b> — MIT. The nine pieces and their maths are <a href="https://asciiui.site" rel="noopener">AsciiUI</a>'s, MIT too; <code>terminal/stage.mjs</code> is a reduction of its <code>core.ts</code> to what one cell can show, and <code>terminal/diagrams/</code> adds a character canvas for boxes, arrows and labels. This page was built by <code>scripts/build-demo.mjs</code>, which inlines both renderers and every screenshot.</p>
     <p class="foot__links"><a href="https://github.com/exposir/ascii-globe">github.com/exposir/ascii-globe</a> · <a href="https://github.com/exposir/ascii-globe#readme">README</a> · <a href="https://exposir.github.io/ascii-globe/" data-t="foot.hero">hero</a></p>
   </div>
 </footer>
@@ -2752,7 +2763,7 @@ const ZH = {
 
   "hero.eyebrow": "terminal/stage.mjs — 浏览器里实时渲染",
   "hero.h1": "九段动画，五张工作图，一个终端 stage。",
-  "hero.lede": "下面每一帧都是 <code>ascii-globe</code> CLI 用的那套渲染器现画的。<code>terminal/stage.mjs</code> 把一片亮度场变成字形，驱动九个 AsciiUI piece；另一套字符画布逐格摆放框、箭头和标签，画五张工作图。换 piece、改外观、拖参数——下面那条能在真终端里复现这一帧的 CLI 命令会跟着变。",
+  "hero.lede": "下面每一帧都是 <code>ascii-globe</code> CLI 那套渲染器现画的：<code>terminal/stage.mjs</code> 把一片亮度场变成字形，驱动九个 AsciiUI piece；另一套字符画布逐格摆放框、箭头和标签，画五张工作图。换 piece、改外观、拖参数，下面那条能在真终端里复现这一帧的 CLI 命令会跟着变。",
   "hero.btn1": "玩一下终端",
   "hero.btn2": "看五张工作图",
   "hero.btn3": "GitHub 源码",
@@ -2782,25 +2793,25 @@ const ZH = {
   "aria.colour": "纯色",
   "btn.restart": "重播",
   "btn.ansi": "复制 ANSI 帧",
-  "pb.tip": "点一下终端让它获得焦点：<kbd>n</kbd> / <kbd>p</kbd> 换 piece，<kbd>space</kbd> 暂停；鼠标移进去或按住拖动，可以驱动当前 piece。<em>重播</em> 把这个 piece 的时钟拨回起点，<em>复制 ANSI 帧</em> 把当前一帧以 24 位 ANSI 文本放进剪贴板。",
+  "pb.tip": "点一下终端让它获得焦点：<kbd>n</kbd> / <kbd>p</kbd> 换 piece，<kbd>space</kbd> 暂停；鼠标移进去或按住拖动，可以驱动当前 piece。按<em>重播</em>把当前 piece 的时钟拨回起点，按<em>复制 ANSI 帧</em>把这一帧以 24 位 ANSI 文本放进剪贴板。",
 
   "diag.h2": "干活用的图",
-  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头——一个节点可以是一整张卡片（标题栏、水位条、画在卡片里的 handler 链、pod 表）。五张图都按各自的数据排版，每一帧都是完整的——整张图一眼看得全，动的只有一层高亮，标出流此刻走到哪一步。都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
+  "diag.p": "同样是 24 位终端输出，只是换了渲染器：字符画布逐格摆放框、线、标签和箭头，一个节点可以是一整张卡片（标题栏、水位条、画在卡片里的 handler 链、pod 表）。五张图都按各自的数据排版，每一帧都是完整的，整张图一眼看得全；动的只有一层高亮，标出现在走到哪一步。都是 runbook、设计文档或故障复盘里真会用到的那几张图。这里没有外观开关，配色由每张图自带。",
   "dscreen.aria": "实时终端图。按 n 或 p 换图，space 暂停，也可以在旁边的列表里选。",
   "dlist.aria": "工作图",
 
   "pieces.h2": "九个 piece",
-  "pieces.p": "每个都是 AsciiUI 原版 piece 的 field 函数逐行移植。下面的截图是 CLI 在 120 × 34 下渲染的真实终端帧——点 <em>在终端里播放</em> 就把同一个 piece 装进上面的终端。",
+  "pieces.p": "每个 piece 的 field 函数都是从 AsciiUI 原版逐行移植的。下面是 CLI 在 <span class=\"nw\">120 × 34</span> 下渲染的真实终端帧，点卡片里的“<em>在终端里播放</em>”，就能把同一个 piece 装进上面的终端。",
   "btn.play": "在终端里播放 ↑",
   "piece.globe": "经纬线构成的玻璃球体，八个城市由带脉冲的弧线相连。拖动可以转它。",
   "piece.starfield": "星星从灭点涌出，从细点长成亮字形，最近的几颗拖出尾迹。灭点会朝鼠标方向偏。",
   "piece.matrix-rain": "字符列分两个深度下落，每列一个亮头，尾巴渐渐淡成小点，底下铺一层淡淡的点阵。",
-  "piece.pulse-wave": "多带谐波——也可以切成频谱柱或单条飘带——自己会呼吸，还会朝鼠标方向倾。点一下打出一道脉冲。",
+  "piece.pulse-wave": "多带谐波，也能切成频谱柱或单条飘带；会自己呼吸，会朝鼠标方向倾，点一下打出一道脉冲。",
   "piece.torus-knot": "用光线步进画的 3D 环面结，每个盲文子点单独采样，带高光和发亮的边缘。拖动旋转，松手有惯性。",
   "piece.terrain-wave": "透视视角下的山脊和等高线，由多层噪声雕出来。鼠标掠过地平线一带，会在那里抬起一个隆起。",
   "piece.aurora-ribbon": "域扭曲的极光帘幕，三色渐变，折叠又闪动。鼠标扫过会给光带送去一阵微风。",
   "piece.solar-eclipse": "日全食：乱流状的放射日冕丝、钻石环耀斑和深空星点。移动鼠标能把耀斑沿日缘挪位置。",
-  "piece.orbit-loader": "一圈倾斜的字符环，按实际进度顺时针填充：给它一个 0–1 的值，或者让它按时长自己跑。百分比显示在状态栏。",
+  "piece.orbit-loader": "一圈倾斜的字符环，按实际进度顺时针填充：给它一个 <span class=\"nw\">0–1</span> 的值，或者让它按时长自己跑。百分比显示在状态栏。",
   "alt.globe": "globe：终端里的线框球体，带城市点和脉冲弧线",
   "alt.starfield": "starfield：亮星拖着尾迹从灭点飞出",
   "alt.matrix-rain": "matrix-rain：两深度的绿色字符列下落",
@@ -2811,81 +2822,81 @@ const ZH = {
   "alt.solar-eclipse": "solar-eclipse：暗盘、放射日冕丝和一记钻石环耀斑",
   "alt.orbit-loader": "orbit-loader：一圈倾斜的字符环，填了一部分，写着 Loading 64%",
 
-  "looks.h2": "外观：风格、配色、收尾",
-  "looks.p": "一套 look 是四个互相独立的决定：风格（亮度怎么变成字形）、配色（亮度怎么变成颜色）、描边和暗角。预设把这四样打包，每一项又都能单独覆盖——在上面面板里改，或者在 CLI 里加 flag。",
-  "looks.cap": "同一个球体，六种 look，由 <code>terminal/stage.mjs</code> 渲染。上排：<code>signal</code>、<code>amber</code>、<code>oldMonitor</code>。下排：<code>trueColour</code>（70 字形 ramp）、<code>mono --style blocks</code>、<code>trueColour --style braille</code>。",
+  "looks.h2": "外观：风格、配色、修饰",
+  "looks.p": "一套 look 由四个互相独立的选择组成：风格（亮度怎么映射成字形）、配色（亮度怎么映射成颜色）、描边和暗角。预设把这四样打包，每一项也都能单独覆盖——在上面面板里改，或者在 CLI 里加 flag。",
+  "looks.cap": "同一个球体，六种 look，由 <code>terminal/stage.mjs</code> 渲染。上排 <code>signal</code>、<code>amber</code>、<code>oldMonitor</code>；下排 <code>trueColour</code>（70 字形 ramp）、<code>mono --style blocks</code>、<code>trueColour --style braille</code>。",
   "looks.alt": "同一个球体的六种 look：signal、amber、oldMonitor、trueColour、mono blocks、trueColour braille",
   "looks.dt.presets": "预设",
-  "looks.dd.presets": "<code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code>——AsciiUI 的预设全在这，只少一个 <code>printedPage</code>：纸上黑字放到暗色终端里读不出来。",
+  "looks.dd.presets": "<code>signal</code> · <code>mono</code> · <code>oldMonitor</code> · <code>amber</code> · <code>digitalRain</code> · <code>halftone</code> · <code>trueColour</code> · <code>brickMosaic</code> · <code>specimen</code>，AsciiUI 的预设全在这，只少一个 <code>printedPage</code>：纸上黑字放到暗色终端里读不出来。",
   "looks.dt.styles": "风格",
-  "looks.dd.styles": "<code>classic</code>（10 级 ramp）· <code>detailed</code>（70 个字形，墨量从低到高）· <code>blocks</code>（<code>░▒▓█</code>）· <code>braille</code>（每格 2 × 4 个点）· <code>sparse</code>（矩阵雨那一刀：阈值以下基本只剩尘点）· <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code>——或者自己写一条：<code>\" .oO@\"</code>。",
+  "looks.dd.styles": "<code>classic</code>（10 级 ramp）· <code>detailed</code>（70 个字形，墨量从低到高）· <code>blocks</code>（<code>░▒▓█</code>）· <code>braille</code>（每格 <span class=\"nw\">2 × 4</span> 个点）· <code>sparse</code>（矩阵雨那一刀：阈值以下基本只剩尘点）· <code>phosphor</code> · <code>dots</code> · <code>dither</code> · <code>tiles</code> · <code>bricks</code>，或者自己写一条：<code>\" .oO@\"</code>。",
   "looks.dt.palettes": "配色",
-  "looks.dd.palettes": "<code>source</code> 沿用 piece 自己的颜色；<code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> 把亮度映射到色标上——也可以给自定义的：<code>\"#3B6CFF,#9EE7FF\"</code>。",
-  "looks.dt.finish": "收尾",
-  "looks.dd.finish": "<code>--outlines 0..1</code> 走一遍 Sobel，把强边缘换成 <code>- \\ | /</code> 笔画（ramp 和 sparse 风格）。<code>--vignette 0..1</code> 压暗四角。<code>--colour '#ffcc00'</code> 让所有亮格只用一个颜色，忽略配色。",
+  "looks.dd.palettes": "<code>source</code> 沿用 piece 自己的颜色；<code>mono</code> · <code>amber</code> · <code>phosphor</code> · <code>ice</code> · <code>bloom</code> 把亮度映射到色标上，也可以给自定义的：<code>\"#3B6CFF,#9EE7FF\"</code>。",
+  "looks.dt.finish": "修饰",
+  "looks.dd.finish": "<code>--outlines 0..1</code> 走一遍 Sobel，把强边缘换成 <code>- \\ | /</code> 笔画（ramp 和 sparse 风格）。<code>--vignette 0..1</code> 压暗四角。<code>--colour '#ffcc00'</code> 让所有亮格只用一种颜色，忽略配色。",
 
-  "engine.h2": "渲染是怎么走的",
-  "engine.p": "上面没有一段是录像。一个 field 函数填出一格格的亮度和颜色，stage 再把它们变成字形——每一帧都在这页里现算。CLI 跑的是同一个循环，只是把 span 换成 24 位 ANSI。",
-  "pipe.field": "每个 piece 一个函数，把采样网格填满：<code>lum</code>、<code>r g b</code>，可选 <code>alpha</code>、<code>layer</code>、<code>depth</code>。投影、噪声和阈值都跟 AsciiUI 原版 piece 一致。",
-  "pipe.sample.b": "一格，或 2 × 4 个点",
-  "pipe.sample": "ramp 风格每格读一个采样。braille 风格每格采 2 × 4 个点、对八个点分别取阈值，所以 field 跑在八倍分辨率上。",
-  "pipe.glyph": "亮度按风格的 ramp 挑一个字形；sparse 把低亮度那一段切成尘点；Sobel 一遍把强边缘换成 <code>- \\ | /</code> 笔画。",
+  "engine.h2": "渲染流程",
+  "engine.p": "上面没有一帧是录像。一个 field 函数填出每个格子的亮度和颜色，stage 再把它变成字形，每一帧都在这页里现算。CLI 跑的是同一个循环，只是把 span 换成 24 位 ANSI。",
+  "pipe.field": "每个 piece 一个函数，把采样网格填满：<code>lum</code>、<code>r g b</code>，可选 <code>alpha</code>、<code>layer</code>、<code>depth</code>。投影、噪声和阈值都和 AsciiUI 原版 piece 一致。",
+  "pipe.sample.b": "一格，或 <span class=\"nw\">2 × 4</span> 个点",
+  "pipe.sample": "ramp 风格每格读一个采样；braille 风格每格采 <span class=\"nw\">2 × 4</span> 个点，对八个点分别取阈值，所以 field 跑在八倍分辨率上。",
+  "pipe.glyph": "亮度按风格的 ramp 挑一个字形；sparse 把低亮度那段切成尘点；Sobel 一遍把强边缘换成 <code>- \\ | /</code> 笔画。",
   "pipe.colour.b": "配色表或原色",
   "pipe.colour": "配色表用一张 256 级的查找表把亮度映射成颜色；<code>source</code> 保留 piece 自己的颜色。<code>alpha</code> 和暗角再按比例缩放。",
   "pipe.emit.b": "CLI 发 ANSI，这里写 span",
-  "pipe.emit": "CLI 对帧做差分，只把变了的格子写成 ANSI。这一页把同样的格子每个写进一个 span——文字放多大都清楚，<em>复制 ANSI 帧</em> 给你的就是 CLI 的原样输出。",
+  "pipe.emit": "CLI 对帧做差分，只把变了的格子写成 ANSI。这一页把同样的格子各写进一个 span，文字放多大都清楚；按<em>复制 ANSI 帧</em>拿到的就是 CLI 的原样输出。",
   "eng.h3": "field 里能拿到什么",
   "ctx.dt.arrays": "数组",
-  "ctx.arrays": "<code>lum</code> 0–1 · <code>r</code> <code>g</code> <code>b</code> 0–255 · <code>alpha</code> 0–1 · <code>layer</code> · <code>depth</code>（到相机的距离，没有则 −1）",
+  "ctx.arrays": "<code>lum</code> <span class=\"nw\">0–1</span> · <code>r</code> <code>g</code> <code>b</code> <span class=\"nw\">0–255</span> · <code>alpha</code> <span class=\"nw\">0–1</span> · <code>layer</code> · <code>depth</code>（到相机的距离，没有则 −1）",
   "ctx.dt.scalars": "标量",
   "ctx.scalars": "<code>cols</code> <code>rows</code>（braille 下是格数的 2× 和 4×）· <code>aspect</code> · <code>t</code> · <code>dt</code> · <code>frame</code> · <code>seed</code>",
   "ctx.dt.pointer": "指针",
-  "ctx.pointer": "<code>{ x, y, down, inside }</code>，单位是 field 坐标——braille 的 piece 按点而不是按格取坐标，所以同一套坐标对所有风格通用",
+  "ctx.pointer": "<code>{ x, y, down, inside }</code>，单位是 field 坐标。braille 的 piece 按点而不是按格取坐标，所以同一套坐标对所有风格通用。",
   "ctx.dt.helpers": "工具函数",
-  "eng.note": "一个 piece 就是一个 default export，<code>create()</code> 返回它的 field。把它放进 <code>terminal/pieces/</code>，在 <code>terminal/pieces/index.mjs</code> 里 import，再跑 <code>npm run demo</code>——CLI、上面那组翻页键和这页的选择器里都会出现它，所有外观、参数和风格自动可用。",
+  "eng.note": "一个 piece 就是一个 default export，<code>create()</code> 返回它的 field。放进 <code>terminal/pieces/</code>，在 <code>terminal/pieces/index.mjs</code> 里 import，再跑 <code>npm run demo</code>：CLI、上面那组翻页键和这页的选择器里都会出现它，所有外观、参数和风格自动可用。",
   "miss.h3": "一个终端格装不下的东西",
-  "miss.1": "<b>后期滤镜。</b>光晕、色散、扫描线、曲率、颗粒都是逐像素的 canvas 滤镜。终端版是两者里更利落的那个——代价是没有那圈光晕。",
-  "miss.2": "<b>浮层 UI。</b>地球上的城市名、加载环上的百分比大字，是盖在 canvas 上的 DOM。这里的处理是把加载器的数值挪到状态栏。",
+  "miss.1": "<b>后期滤镜。</b>光晕、色散、扫描线、曲率、颗粒都是逐像素的 canvas 滤镜。终端版是两者里更利落的那个，代价是没有那圈光晕。",
+  "miss.2": "<b>浮层 UI。</b>地球上的城市名、加载环上的百分比大字，是盖在 canvas 上的 DOM。这里把加载器的数值挪到了状态栏。",
   "miss.3": "<b>像素形状风格。</b><code>dots</code>、<code>dither</code>、<code>tiles</code>、<code>bricks</code> 在网页上是用像素画形状；这里退回到最接近的字形 ramp，所以 <code>halftone</code> 和 <code>brickMosaic</code> 只是近似。",
-  "miss.4": "<b>叠加风格。</b>一个 stage 只用一种风格；AsciiUI 可以叠好几层。",
+  "miss.4": "<b>叠加风格。</b>一个 stage 只用一种风格，AsciiUI 可以叠好几层。",
 
-  "cli.h2": "在终端里跑同一件事",
-  "cli.p": "零依赖，Node 18+，直接从 GitHub 跑。上面试玩区打出的每一条命令——连同外观 flag 和 <code>--props</code>——都能在真终端里复现你看到的画面。",
-  "cli.sh.1": "# globe，交互",
+  "cli.h2": "在终端里跑同一套",
+  "cli.p": "零依赖，Node 18+，可以直接从 GitHub 跑。上面试玩区打出的每一条命令，连同外观 flag 和 <code>--props</code>，都能在真终端里复现你看到的画面。",
+  "cli.sh.1": "# globe：交互运行",
   "cli.sh.2": "# 九个 piece 任选",
-  "cli.sh.4": "# 目录：默认值和鼠标操作",
+  "cli.sh.4": "# 列出目录：默认值和鼠标操作",
   "cli.sh.6": "# 一张工作图，实时播放",
   "cli.sh.9": "# 或者把 ascii-globe 装进 PATH",
   "cli.h.keys": "键位",
   "cli.h.flags": "参数",
   "cli.h.other": "其他命令",
-  "cli.p.keys": "<kbd>n</kbd> / <kbd>p</kbd> 下一个 / 上一个 piece——外观 flag 保留，piece 参数重置；在工作图里则是下一张 / 上一张。<kbd>space</kbd> 暂停。<kbd>q</kbd> 退出并恢复终端。鼠标拖动和悬停驱动 piece 的指针。",
+  "cli.p.keys": "<kbd>n</kbd> / <kbd>p</kbd> 切换到下一个 / 上一个 piece（外观 flag 保留，piece 参数重置），在工作图里则是下一张 / 上一张。<kbd>space</kbd> 暂停，<kbd>q</kbd> 退出并恢复终端。鼠标拖动和悬停驱动 piece 的指针。",
   "cli.p.flags": "<code>--preset</code> <code>--style</code> <code>--palette</code> <code>--colour</code> <code>--outlines</code> <code>--vignette</code> 管外观；<code>--props '&lt;json&gt;'</code> 传 piece 参数；<code>--t</code>、<code>--warmup</code>、<code>--cols</code>、<code>--rows</code>、<code>--fps</code>、<code>--still</code> 管这一帧。",
-  "cli.p.other": "<code>diagram [name]</code> 实时播放一张工作图，<code>diagrams</code> 列出它们。<code>frame</code> 把一帧 ANSI 打到 stdout。<code>list</code> 列 piece 目录。<code>web [dir]</code> 拷出 script 标签版 hero。<code>skill install</code> 把自带的 agent skill 放进你的 skills 目录。",
+  "cli.p.other": "<code>diagram [name]</code> 实时播放一张工作图，<code>diagrams</code> 列出全部。<code>frame</code> 把一帧 ANSI 打到 stdout。<code>list</code> 列出 piece 目录。<code>web [dir]</code> 拷出 script 标签版首屏。<code>skill install</code> 把自带的 agent skill 装进你的 skills 目录。",
 
   "web.h2": "或者走 canvas 那条路",
-  "web.p": "AsciiUI 自己的运行时就是一个 script 标签加一个自定义元素；它把它那一百多个动画画在 canvas 上，带光晕和各种后期。仓库里的 <code>index.html</code> 就是用它搭的单文件 hero。",
-  "web.alt": "index.html 的 hero：一个球，八座城——右边是 canvas 画的球体，左边是大标题",
-  "web.cap": "<code>index.html</code> 里的 hero——<a href=\"https://exposir.github.io/ascii-globe/\" rel=\"noopener\">在线看 ↗</a>。<code>ascii-globe web .</code> 能把它拷进你的项目。",
+  "web.p": "AsciiUI 自己的运行时就是一个 script 标签加一个自定义元素，把它那一百多个动画画在 canvas 上，带光晕和各种后期。仓库里的 <code>index.html</code> 就是用它搭的单文件首屏。",
+  "web.alt": "index.html 的首屏：一个球，八座城——右边是 canvas 画的球体，左边是大标题",
+  "web.cap": "<code>index.html</code> 里的首屏，<a href=\"https://exposir.github.io/ascii-globe/\" rel=\"noopener\">在线看 ↗</a>。<code>ascii-globe web .</code> 能把它拷进你的项目。",
 
-  "foot.p": "<b>ascii-globe</b> — MIT。九个 piece 和它们的数学来自 <a href=\"https://asciiui.site\" rel=\"noopener\">AsciiUI</a>（也是 MIT）；<code>terminal/stage.mjs</code> 把它的 <code>core.ts</code> 缩到「一个字符格能显示的部分」，<code>terminal/diagrams/</code> 则加了套字符画布来画框、箭头和标签。这一页由 <code>scripts/build-demo.mjs</code> 构建，两套渲染器都内联在里面。",
-  "foot.hero": "网页 hero",
+  "foot.p": "<b>ascii-globe</b> — MIT。九个 piece 和它们的数学来自 <a href=\"https://asciiui.site\" rel=\"noopener\">AsciiUI</a>（也是 MIT）；<code>terminal/stage.mjs</code> 把它的 <code>core.ts</code> 缩到“一个字符格能显示的部分”，<code>terminal/diagrams/</code> 则加了一套字符画布来画框、箭头和标签。这一页由 <code>scripts/build-demo.mjs</code> 构建，两套渲染器和截图都内联在里面。",
+  "foot.hero": "网页首屏",
   "noscript": "试玩页在浏览器里跑终端 stage，需要 JavaScript。截图和 CLI 不受影响。",
 
   "diag.flowchart.name": "请求流程图",
-  "diag.flowchart.desc": "一个 API 请求走一遍决策流——鉴权、配额、缓存、库存。整张图每一帧都在，一眼能看全；正在跑的那一次会点亮自己那条路线，token 顺着它一格一格跳，走到结果框时变绿或变红。四种情况，四种结果。",
+  "diag.flowchart.desc": "一个 API 请求走一遍决策流：鉴权、配额、缓存、库存。整张图每一帧都在，一眼能看全；正在跑的那一次点亮自己那条路线，token 顺着它一格一格跳，走到结果框时变绿或变红。四种情况，四种结果。",
   "diag.flowchart.blurb": "一次请求，四种结果。整张图始终都在，正在跑的那次点亮自己那条路线。",
   "diag.architecture.name": "请求架构图",
-  "diag.architecture.desc": "四层结构——clients、edge、services、data——里的一次结算请求，十跳共 128 ms。组件和箭头一开始就全在图上；走到哪一跳，哪一跳的框和箭头才亮起，token 沿着它走。每层标题写着这一层的总耗时，图底写着总计和最慢的一步。",
+  "diag.architecture.desc": "一次结算请求穿过四层：clients、edge、services、data，十跳共 128 ms。组件和箭头一开始就全在图上；走到哪一跳，哪一跳的框和箭头才亮起，token 沿着它走。每层标题写着这一层的总耗时，图底写着总计和最慢的一步。",
   "diag.architecture.blurb": "一次结算请求穿过 clients、edge、services、data。整张图一开始就完整，当前这一跳亮起，每层标着总耗时。",
   "diag.sequence.name": "下单时序图",
-  "diag.sequence.desc": "一次下单经过六个参与者——client、gateway、orders、inventory、payments、kafka，九条消息同时摆在图上：调用实线，回复虚线，异步事件从末尾发出。正在传的那一条用琥珀色点亮，两端的参与者也一起亮。",
+  "diag.sequence.desc": "一次下单经过六个参与者：client、gateway、orders、inventory、payments、kafka。九条消息同时摆在图上，调用实线，回复虚线，异步事件从末尾发出。正在传的那一条用琥珀色点亮，两端的参与者也一起亮。",
   "diag.sequence.blurb": "一次下单经过六个服务。九条消息始终都在图上，正在传的那条点亮。",
   "diag.trace.name": "请求链路图",
-  "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，每一根条都按时长画满。播放头扫过去时，它正经过的 span 会变亮；关键路径——gateway → orders → payments——用琥珀色标出。",
+  "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，每一根条都按时长画满。播放头扫过去时，它正经过的 span 会变亮；关键路径（gateway → orders → payments）用琥珀色标出。",
   "diag.trace.blurb": "一次慢请求画成瀑布图。所有条一次画满，播放头扫到哪条哪条变亮；关键路径是琥珀色。",
   "diag.cards.name": "服务卡片图",
-  "diag.cards.desc": "orders-api 画成一整张完整节点卡片——标题栏与健康状态、两条水位条、画在卡片里的四步 handler 链、pod 表、owner 行——右边是它的四个依赖，同样用卡片呈现。正在走的那一步会点亮自己的小框、箭头、连线和它调用的依赖卡片；整张图从第一帧起就是完整的。",
+  "diag.cards.desc": "orders-api 画成一整张完整节点卡片：标题栏与健康状态、两条水位条、画在卡片里的四步 handler 链、pod 表、owner 行；右边是它的四个依赖，同样用卡片呈现。正在走的那一步会点亮自己的小框、箭头、连线和它调用的依赖卡片；整张图从第一帧起就是完整的。",
   "diag.cards.blurb": "一个服务就是一整张节点卡片：标题栏、水位条、嵌在卡片里的四步 handler 链、pod 表；右边四个依赖各一张小卡片。走到哪一步，哪个框、箭头和卡片亮起。",
 };
 
