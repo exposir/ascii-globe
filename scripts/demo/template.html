@@ -393,7 +393,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
   <div class="wrap">
     <div class="sec-head">
       <h2 data-t="diag.h2">Diagrams that do a job</h2>
-      <p data-t="diag.p">Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and animated to show the flow — the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
+      <p data-t="diag.p">Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and complete in every frame — the whole chart reads at a glance, and a moving highlight only shows where the flow is right now. These are the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
     </div>
 
     <div class="pgrid">
@@ -768,7 +768,7 @@ const ZH = {
   "pb.tip": "点一下终端让它获得焦点：<kbd>n</kbd> / <kbd>p</kbd> 换 piece，<kbd>space</kbd> 暂停；鼠标移进去或按住拖动，可以驱动当前 piece。<em>重播</em> 把这个 piece 的时钟拨回起点，<em>复制 ANSI 帧</em> 把当前一帧以 24 位 ANSI 文本放进剪贴板。",
 
   "diag.h2": "干活用的图",
-  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头。四张图都按各自的数据排版，再用动画演示流向——都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
+  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头。四张图都按各自的数据排版，每一帧都是完整的——整张图一眼看得全，动的只有一层高亮，标出流此刻走到哪一步。都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
   "dscreen.aria": "实时终端图。按 n 或 p 换图，space 暂停，也可以在旁边的列表里选。",
   "dlist.aria": "工作图",
 
@@ -856,17 +856,17 @@ const ZH = {
   "noscript": "试玩页在浏览器里跑终端 stage，需要 JavaScript。截图和 CLI 不受影响。",
 
   "diag.flowchart.name": "请求流程图",
-  "diag.flowchart.desc": "一个 API 请求走一遍决策流——鉴权、配额、缓存、库存——四种情况各跑一遍，得到四种结果。token 按每次实际走的分支移动，走过的框和边留下痕迹。",
-  "diag.flowchart.blurb": "一次请求，四种结果。token 按每次实际走的分支移动，图上留着走过的痕迹。",
+  "diag.flowchart.desc": "一个 API 请求走一遍决策流——鉴权、配额、缓存、库存。整张图每一帧都在，一眼能看全；正在跑的那一次会点亮自己那条路线，token 顺着它一格一格跳，走到结果框时变绿或变红。四种情况，四种结果。",
+  "diag.flowchart.blurb": "一次请求，四种结果。整张图始终都在，正在跑的那次点亮自己那条路线。",
   "diag.architecture.name": "请求架构图",
-  "diag.architecture.desc": "四层结构——clients、edge、services、data——里的一次结算请求。每一跳点亮它的组件、留下箭头，并把耗时加到它所在的那一层上。",
-  "diag.architecture.blurb": "一次结算请求穿过 clients、edge、services、data。每一跳的耗时记在它发生的那一层。",
+  "diag.architecture.desc": "四层结构——clients、edge、services、data——里的一次结算请求，十跳共 128 ms。组件和箭头一开始就全在图上；走到哪一跳，哪一跳的框和箭头才亮起，token 沿着它走。每层标题写着这一层的总耗时，图底写着总计和最慢的一步。",
+  "diag.architecture.blurb": "一次结算请求穿过 clients、edge、services、data。整张图一开始就完整，当前这一跳亮起，每层标着总耗时。",
   "diag.sequence.name": "下单时序图",
-  "diag.sequence.desc": "一次下单经过六个参与者——client、gateway、orders、inventory、payments、kafka。调用画实线，回复虚线回来，异步事件从末尾发出；生命线和交叉点始终对齐。",
-  "diag.sequence.blurb": "一次下单经过六个服务。调用画进来，回复虚线回去，事件异步发出。",
+  "diag.sequence.desc": "一次下单经过六个参与者——client、gateway、orders、inventory、payments、kafka，九条消息同时摆在图上：调用实线，回复虚线，异步事件从末尾发出。正在传的那一条用琥珀色点亮，两端的参与者也一起亮。",
+  "diag.sequence.blurb": "一次下单经过六个服务。九条消息始终都在图上，正在传的那条点亮。",
   "diag.trace.name": "请求链路图",
-  "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，条宽按时长缩放，在播放头下依次生长；关键路径用琥珀色标出。",
-  "diag.trace.blurb": "一次慢请求画成瀑布图。条在播放头下生长；关键路径是琥珀色。",
+  "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，每一根条都按时长画满。播放头扫过去时，它正经过的 span 会变亮；关键路径——gateway → orders → payments——用琥珀色标出。",
+  "diag.trace.blurb": "一次慢请求画成瀑布图。所有条一次画满，播放头扫到哪条哪条变亮；关键路径是琥珀色。",
 };
 
 const HINTS = {
@@ -1596,10 +1596,10 @@ function bindControls() {
 
 // ── diagrams ─────────────────────────────────────────────────────────────────
 const D_BLURB = {
-  flowchart: "One request, four outcomes. The token walks the branch it really takes and the chart keeps the trail.",
-  architecture: "A checkout call crossing clients, edge, services and data. Each hop's latency lands on the tier where it was spent.",
-  sequence: "An order across six services. Calls draw in, replies come back dashed, the event leaves async.",
-  trace: "A slow request as a waterfall. Bars grow under the playhead; the critical path is amber.",
+  flowchart: "One request, four outcomes. The whole chart stays on screen; the run in progress lights the route it takes.",
+  architecture: "A checkout call across clients, edge, services and data. Every hop is drawn at once; the one in flight lights up, and each tier shows its total.",
+  sequence: "An order across six services. All nine messages stay on screen; the one in flight is amber.",
+  trace: "A slow request as a waterfall. Every bar is drawn; the playhead sweeping it brightens what it passes.",
 };
 
 let diag = DIAGRAMS[0];

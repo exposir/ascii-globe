@@ -39,21 +39,21 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 
 ![the diagrams section of the playground: the request flowchart in a terminal, the four diagrams listed beside it](docs/preview-diagrams.png)
 
-The stage turns a field into glyphs; the other renderer is a **character canvas** that places boxes, lines, labels and arrows cell by cell from a diagram's own data, then animates the flow across them. These are the pictures a runbook, a design doc or an incident review actually reaches for. No preset or palette flags here: a diagram picks its own colours and its own layout. The same `draw(c, t)` runs in `ascii-globe diagram`, in a `--frame` at any `--t`, and in the playground at <https://exposir.github.io/ascii-globe/demo.html#diagrams>.
+The stage turns a field into glyphs; the other renderer is a **character canvas** that places boxes, lines, labels and arrows cell by cell from a diagram's own data. Every frame is the complete drawing — the whole chart is on screen from the first moment, and the motion is one accent on top of it: the run, hop or message in flight lights up, or the trace playhead sweeps. Nothing has to be watched from the start to be understood, so a paused frame, a `--frame` at any `--t` or a copied ANSI frame reads on its own. These are the pictures a runbook, a design doc or an incident review actually reaches for. No preset or palette flags here: a diagram picks its own colours and its own layout. The same `draw(c, t)` runs in `ascii-globe diagram`, in a `--frame` at any `--t`, and in the playground at <https://exposir.github.io/ascii-globe/demo.html#diagrams>.
 
 ![four diagrams: request flowchart, request architecture, order sequence, request trace](docs/diagrams.png)
 
 | diagram | min | loop | what it shows |
 | --- | --- | --- | --- |
-| `flowchart` | 62×28 | 21.8 s | `POST /v1/orders` walking a decision flow — api key, quota, cache, stock — four runs, four outcomes. The token takes the branch each run really takes, and the chart keeps the trail behind it. |
-| `architecture` | 94×27 | 9.4 s | A checkout request through four tiers — clients, edge, services, data. Each hop lights its component, leaves its arrow behind, and adds its latency to the tier it ran in: 128 ms over 10 hops, payments the slowest at 46 ms. |
-| `sequence` | 88×24 | 10.9 s | An order across six participants — client, gateway, orders, inventory, payments, kafka. Calls draw in, replies come back dashed, the async event leaves at the end; lifelines and crossings stay aligned. |
-| `trace` | 82×20 | 7.7 s | A 128 ms request as a distributed trace waterfall: ten spans indented by call depth, bars scaled to 128 ms, growing under a playhead; the critical path — gateway → orders → payments, 46 ms — is amber. |
+| `flowchart` | 62×28 | 21.8 s | `POST /v1/orders` walking a decision flow — api key, quota, cache, stock — four runs, four outcomes. The whole chart is drawn every frame, success exits green and error exits red at rest; the run in progress lights its route, the token hops along it, and the outcome it reaches turns bright green or red. |
+| `architecture` | 94×27 | 9.4 s | A checkout request through four tiers — clients, edge, services, data. Every tier, component and arrow is drawn at once; the hop in flight lights up as the token walks it. The tier titles carry the totals — clients 1, edge 8, services 92, data 27 ms — and the footer the slowest step: payments, 46 ms. |
+| `sequence` | 88×24 | 10.9 s | An order across six participants — client, gateway, orders, inventory, payments, kafka. All nine messages are on the diagram at once: calls solid, replies and the async event dashed. The message in flight is amber, with a pointer in the left margin and its two participants. |
+| `trace` | 82×20 | 7.7 s | A 128 ms request as a distributed trace waterfall: ten spans indented by call depth, every bar drawn to the 128 ms scale. A playhead sweeps the trace and the spans it passes brighten; the critical path — gateway → orders → payments, 46 ms — is amber. |
 
 ```sh
 npx -y github:exposir/ascii-globe diagrams                    # list the four
 npx -y github:exposir/ascii-globe diagram flowchart           # interactive; n / p switch, space pauses, q quits
-npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 6.7   # one ANSI frame on stdout
+npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 3.9   # one ANSI frame on stdout
 ```
 
 - each diagram declares a minimum canvas (the `min` column); a terminal smaller than that gets a `needs 62 × 28 cells` notice instead of a squashed drawing

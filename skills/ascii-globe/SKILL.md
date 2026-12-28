@@ -136,23 +136,24 @@ npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 # 单帧 ANSI → 
 
 ## C. 工作图 — `ascii-globe diagram`（终端与网页同一套 `draw(c, t)`）
 
-不走 stage 的亮度→字符那一套，而是字符 **canvas**：按数据把框、线、箭头、标签逐格摆好，再随时间让 token / 箭头 / 方条动起来。配色由每张图自己定死（`--preset / --style / --palette / --colour` 对 diagram 不生效；`--cols --rows --t --still --frame` 照常）。
+不走 stage 的亮度→字符那一套，而是字符 **canvas**：按数据把框、线、箭头、标签逐格摆好，每一帧都是完整的图——随便截一帧都能看懂整张图在画什么；动效只是叠在上面的一层高亮（当前走到的框和边、移动的 token、扫过的 playhead）。配色由每张图自己定死（`--preset / --style / --palette / --colour` 对 diagram 不生效；`--cols --rows --t --still --frame` 照常）。
 
 ```sh
 npx -y github:exposir/ascii-globe diagrams                    # 列 4 张图（slug / 最小画布 / 循环时长 / 一句话）
 npx -y github:exposir/ascii-globe diagram flowchart           # 交互：n / p 切换，space 暂停，q 退出（缺省 flowchart）
-npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 6.7   # 单帧 ANSI → stdout
+npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 3.9   # 单帧 ANSI → stdout
 ```
 
 | slug | 最小画布 | 循环 | 画的是什么 | 状态栏（随时间在变） |
 | --- | --- | --- | --- | --- |
-| `flowchart` | 62×28 | 21.8 s | `POST /v1/orders` 走一条决策流：api key、quota、cache、stock → 4 个 run / 4 种结果（201、429、200 cached、409）；token 走该 run 真实会走的分支，走过的框和边留下 trail | `run 2/4 · rate limited · quota left? —no→ 429 rate limited` |
-| `architecture` | 94×27 | 9.4 s | 四层（clients / edge / services / data）里一次 checkout：10 个 hop 依次点亮组件、留下箭头，并把耗时累加到所在层标题（clients 1 / edge 8 / services 92 / data 27，合计 128 ms；最慢 payments 46 ms） | `hop 7/10 · services/inventory · reserve sku_104 · 18 ms · total 55 ms` |
-| `sequence` | 88×24 | 10.9 s | 6 个参与者（client、gateway、orders、inventory、payments、kafka）的 9 条消息：调用实线 `─▶`、回复虚线 `╌◀`、异步 `╌▶`，交叉处 `┼`，当前消息两端名盒高亮 | `message 7/9 · orders → kafka · emit created · async` |
-| `trace` | 82×20 | 7.7 s | 128 ms 请求的分布式 trace 瀑布：10 个 span 按调用深度缩进、按 service 着色、条宽按时长；playhead 扫过时 span 依次生长，critical path（gateway → orders → payments，46 ms）用琥珀色 `█` | `t 47 ms · payments charge · 46 ms · critical` |
+| `flowchart` | 62×28 | 21.8 s | `POST /v1/orders` 走一条决策流：api key、quota、cache、stock → 4 个 run / 4 种结果（201、429、200 cached、409）。整张图每帧都在（成功出口绿、失败出口红）；当前 run 的路线提前亮起，token 顺路跳，结果框变亮绿/亮红；右上角标着 `run 1/4 · new order` | `run 2/4 · rate limited · quota left? —no→ 429 rate limited` |
+| `architecture` | 94×27 | 9.4 s | 四层（clients / edge / services / data）里一次 checkout：组件、层内箭头、跨层箭头（services↔data 双向）一开始就画全；层标题写总耗时（clients 1 / edge 8 / services 92 / data 27，合计 128 ms），图底写最慢一步 payments 46 ms；当前 hop 的框和箭头亮起、token 沿它走 | `hop 7/10 · services/inventory · reserve sku_104 · 18 ms · total 55 ms` |
+| `sequence` | 88×24 | 10.9 s | 6 个参与者（client、gateway、orders、inventory、payments、kafka）的 9 条消息：调用实线 `─▶`、回复虚线 `╌◀`、异步 `╌▶`，交叉处 `┼`。9 条消息始终都在图上；当前消息整行琥珀色 + 左侧 `▶` 指针 + 两端名盒高亮 | `message 7/9 · orders → kafka · emit created · async` |
+| `trace` | 82×20 | 7.7 s | 128 ms 请求的分布式 trace 瀑布：10 个 span 按调用深度缩进、按 service 着色、条宽按时长；所有条一次画满，playhead 扫过时它正经过的 span 变亮（名字、条、耗时 + 左侧 `▶`），critical path（gateway → orders → payments，46 ms）用琥珀色 `█` | `t 47 ms · payments charge · 46 ms · critical` |
 
 - 终端小于 `min` 画布时不出压扁的图，而是在画布中间显示 `Request architecture needs 94 × 27 cells — the canvas is …`；`--cols 100 --rows 28` 是 4 张图都放得下的常用尺寸
-- `ascii-globe diagrams` 里每张图的 `duration` 是循环时长、`posterT` 是静帧/`--t` 缺省用的时刻（flowchart 4.9 / architecture 8.4 / sequence 9.95 / trace 6.7）
+- `ascii-globe diagrams` 里每张图的 `duration` 是循环时长、`posterT` 是静帧/`--t` 缺省用的时刻（flowchart 4.9 / architecture 8.4 / sequence 9.95 / trace 3.9）
+- 画法约定：`draw(c, t)` 每一帧都把整张图画全，不要「从头长出来」；动效只做高亮/指针/移动，这样任意 `--t` 的单帧、静帧和网页暂停时的画面都是完整可读的
 - 网页同款：https://exposir.github.io/ascii-globe/demo.html#diagrams 的 Diagrams 区逐帧跑的就是同一个 `draw`，那里的 *copy ANSI frame* 与 `diagram <slug> --cols 100 --rows 28 --t <posterT>` 字节一致；窄屏时图框横向滚动而不是缩字
 - 内嵌在别的页面用：`demo.html` 构建时会把 `terminal/diagrams/canvas.mjs` 与 4 个 diagram 内联（`createCanvas`、`DIAGRAMS`、`DIAGRAM_MAP` 在页面脚本作用域里）
 

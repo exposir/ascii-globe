@@ -1,14 +1,19 @@
-// Flowchart — one API request walking a decision flow. Four runs, four outcomes:
-// the happy path, rate limited, served from cache, out of stock. The token follows
-// the branch that run actually takes, and the chart keeps the trail.
+// Flowchart — one API request walking a decision flow. Four runs, four outcomes.
+// Every box, arrow and label is drawn on every frame; the run in progress is the only
+// thing that moves. Its route lights up ahead of the token, the token hops along it,
+// and the outcome it reaches turns green or red. One frame is the whole chart.
 
 const FLOW_COL = {
-  caption: "#625e54",
+  caption: "#625e54", runLabel: "#8a8574",
   boxLine: "#514e46", boxText: "#a8a294",
+  planLine: "#6a5d2e", planText: "#c0b9a8",
   visitedLine: "#8a7638", visitedText: "#ded7c6",
   activeLine: "#f6c21c", activeText: "#ffd955",
+  okLine: "#5c8a67", okText: "#a6d0ad",
+  errLine: "#93564e", errText: "#deb1a9",
   ok: "#7ce38b", err: "#ff7a6b",
-  edgeDim: "#3a3833", edgeLabel: "#666257",
+  edgeDim: "#55524a", edgeLabel: "#918b7a",
+  edgePlan: "#6a5d2e", edgePlanLabel: "#a8954f",
   edgeDone: "#8a7638", edgeDoneLabel: "#b39c4f",
   edgeNow: "#f6c21c", edgeNowLabel: "#ffd955",
   token: "#fff1b8",
@@ -21,11 +26,11 @@ const FLOW_NODES = [
   { id: "cache",  r: 3, c: 0, label: "cache hit?",      down: "miss", side: "hit" },
   { id: "stock",  r: 4, c: 0, label: "reserve stock",   down: "ok",   side: "fail" },
   { id: "charge", r: 5, c: 0, label: "charge + write" },
-  { id: "done",   r: 6, c: 0, label: "201 Created" },
-  { id: "e401",   r: 1, c: 1, label: "401 unauthorized" },
-  { id: "e429",   r: 2, c: 1, label: "429 rate limited" },
-  { id: "cached", r: 3, c: 1, label: "200 · cached 12 ms" },
-  { id: "e409",   r: 4, c: 1, label: "409 out of stock" },
+  { id: "done",   r: 6, c: 0, label: "201 Created", kind: "ok" },
+  { id: "e401",   r: 1, c: 1, label: "401 unauthorized", kind: "err" },
+  { id: "e429",   r: 2, c: 1, label: "429 rate limited", kind: "err" },
+  { id: "cached", r: 3, c: 1, label: "200 · cached 12 ms", kind: "ok" },
+  { id: "e409",   r: 4, c: 1, label: "409 out of stock", kind: "err" },
 ];
 
 const FLOW_RUNS = [
@@ -35,8 +40,8 @@ const FLOW_RUNS = [
   { title: "out of stock", path: ["start", "key", "quota", "cache", "stock", "e409"], result: "err", note: "409 Out of stock" },
 ];
 
-const F_PRE = 0.55, F_HOP = 0.62, F_END = 1.6, F_GAP = 0.5;
-const flowRunLen = (run) => F_PRE + (run.path.length - 1) * F_HOP + F_END + F_GAP;
+const F_PRE = 0.55, F_HOP = 0.62, F_END = 2.1;
+const flowRunLen = (run) => F_PRE + (run.path.length - 1) * F_HOP + F_END;
 const F_TOTAL = FLOW_RUNS.reduce((s, r) => s + flowRunLen(r), 0);
 
 function flowState(t) {
@@ -52,21 +57,41 @@ function flowState(t) {
       ri, run, phase: "hop", hop: k, p: (x - k * F_HOP) / F_HOP,
       from: run.path[k], to: run.path[k + 1], active: run.path[k + 1], visited: run.path.slice(0, k + 1),
     };
-    x -= last * F_HOP;
-    if (x < F_END) return { ri, run, phase: "end", hop: last, p: 1, active: run.path[last], visited: run.path.slice(0, last) };
-    return { ri, run, phase: "fade", hop: last, p: 1, active: null, visited: [] };
+    return { ri, run, phase: "end", hop: last, p: 1, active: run.path[last], visited: run.path.slice(0, last) };
   }
   return { ri: 0, run: FLOW_RUNS[0], phase: "fade", active: null, visited: [], hop: -1, p: 0 };
 }
 
+/** null = not on this run's route (drawn plain); plan → done/now as the token moves. */
 function flowEdgeState(a, b, st) {
   const { run, phase, hop } = st;
-  if (phase === "fade" || phase === "pre") return null;
   let idx = -1;
   for (let k = 0; k < run.path.length - 1; k++) if (run.path[k] === a && run.path[k + 1] === b) idx = k;
   if (idx < 0) return null;
   if (phase === "end") return "done";
-  return idx < hop ? "done" : idx === hop ? "now" : "future";
+  if (phase === "pre") return "plan";
+  return idx < hop ? "done" : idx === hop ? "now" : "plan";
+}
+
+function flowEdgeCol(es) {
+  if (es === "now") return [FLOW_COL.edgeNow, FLOW_COL.edgeNowLabel];
+  if (es === "done") return [FLOW_COL.edgeDone, FLOW_COL.edgeDoneLabel];
+  if (es === "plan") return [FLOW_COL.edgePlan, FLOW_COL.edgePlanLabel];
+  return [FLOW_COL.edgeDim, FLOW_COL.edgeLabel];
+}
+
+function flowNodeCol(nd, st) {
+  if (st.run.path.includes(nd.id)) {
+    if (nd.id === st.active) {
+      if (st.phase === "end") return st.run.result === "ok" ? [FLOW_COL.ok, FLOW_COL.ok] : [FLOW_COL.err, FLOW_COL.err];
+      return [FLOW_COL.activeLine, FLOW_COL.activeText];
+    }
+    if (st.visited.includes(nd.id)) return [FLOW_COL.visitedLine, FLOW_COL.visitedText];
+    return [FLOW_COL.planLine, FLOW_COL.planText];
+  }
+  if (nd.kind === "ok") return [FLOW_COL.okLine, FLOW_COL.okText];
+  if (nd.kind === "err") return [FLOW_COL.errLine, FLOW_COL.errText];
+  return [FLOW_COL.boxLine, FLOW_COL.boxText];
 }
 
 const flowNode = (id) => FLOW_NODES.find((n) => n.id === id);
@@ -74,7 +99,7 @@ const flowNode = (id) => FLOW_NODES.find((n) => n.id === id);
 export default {
   slug: "flowchart",
   name: "Request flowchart",
-  description: "One API request walks a decision flow — auth, quota, cache, stock — four runs, four outcomes. The token takes the branch each run really takes, and the chart keeps the trail.",
+  description: "One API request walking a decision flow — auth, quota, cache, stock. The whole chart is drawn on every frame; the run in progress lights its own route and the token takes the branch it really takes. Four runs, four outcomes.",
   minCols: 62, minRows: 28,
   duration: F_TOTAL, posterT: 4.9,
 
@@ -87,16 +112,17 @@ export default {
     const top = cap ? 1 + Math.floor((c.rows - 1 - totalH) / 2) : Math.max(0, Math.floor((c.rows - totalH) / 2));
     const st = flowState(t);
     const cx = left + Math.floor(W / 2);
-    if (cap) c.text(left, 0, "POST /v1/orders — one request, four outcomes", FLOW_COL.caption);
+    if (cap) {
+      const title = "POST /v1/orders — one request, four outcomes";
+      c.text(left, 0, title, FLOW_COL.caption);
+      const runLab = `run ${st.ri + 1}/${FLOW_RUNS.length} · ${st.run.title}`;
+      if (c.cols - 1 - runLab.length >= left + title.length + 3) c.text(c.cols - 1 - runLab.length, 0, runLab, FLOW_COL.runLabel);
+    }
 
-    // boxes
+    // every box, every frame
     for (const nd of FLOW_NODES) {
       const x = left + nd.c * (W + GAP), y = top + nd.r * ROW, w = nd.c ? W2 : W;
-      let line = FLOW_COL.boxLine, text = FLOW_COL.boxText;
-      if (st.active === nd.id) {
-        if (st.phase === "end") line = text = st.run.result === "ok" ? FLOW_COL.ok : FLOW_COL.err;
-        else { line = FLOW_COL.activeLine; text = FLOW_COL.activeText; }
-      } else if (st.visited.includes(nd.id)) { line = FLOW_COL.visitedLine; text = FLOW_COL.visitedText; }
+      const [line, text] = flowNodeCol(nd, st);
       c.box(x, y, w, H, { col: line, style: "round" });
       c.text(x + Math.floor((w - nd.label.length) / 2), y + 1, nd.label, text);
     }
@@ -105,9 +131,7 @@ export default {
     const main = FLOW_NODES.filter((n) => n.c === 0);
     for (let r = 0; r < ROWS - 1; r++) {
       const a = main[r], b = main[r + 1];
-      const es = flowEdgeState(a.id, b.id, st);
-      const line = es === "now" ? FLOW_COL.edgeNow : es === "done" ? FLOW_COL.edgeDone : FLOW_COL.edgeDim;
-      const lab = es === "now" ? FLOW_COL.edgeNowLabel : es === "done" ? FLOW_COL.edgeDoneLabel : FLOW_COL.edgeLabel;
+      const [line, lab] = flowEdgeCol(flowEdgeState(a.id, b.id, st));
       const yb = top + r * ROW + 2, yg = yb + 1;
       c.put(cx, yb, "┬", line);
       c.put(cx, yg, "▼", line);
@@ -118,9 +142,7 @@ export default {
     for (const nd of FLOW_NODES) {
       if (!nd.side) continue;
       const side = FLOW_NODES.find((n) => n.c === 1 && n.r === nd.r);
-      const es = flowEdgeState(nd.id, side.id, st);
-      const line = es === "now" ? FLOW_COL.edgeNow : es === "done" ? FLOW_COL.edgeDone : FLOW_COL.edgeDim;
-      const lab = es === "now" ? FLOW_COL.edgeNowLabel : es === "done" ? FLOW_COL.edgeDoneLabel : FLOW_COL.edgeLabel;
+      const [line, lab] = flowEdgeCol(flowEdgeState(nd.id, side.id, st));
       const y = top + nd.r * ROW + 1;
       const x0 = left + W - 1, x1 = left + W + GAP;
       c.put(x0, y, "├", line);
@@ -148,6 +170,7 @@ export default {
     if (st.phase === "pre") return `${cap} · ${flowNode(st.run.path[0]).label}`;
     if (st.phase === "end") return `${cap} · ${st.run.note}`;
     const a = flowNode(st.from), b = flowNode(st.to);
-    return `${cap} · ${a.label} —${b.c === 1 ? a.side : a.down}→ ${b.label}`;
+    const via = b.c === 1 ? a.side : a.down;
+    return via ? `${cap} · ${a.label} —${via}→ ${b.label}` : `${cap} · ${a.label} → ${b.label}`;
   },
 };

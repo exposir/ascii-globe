@@ -53,7 +53,7 @@ Pieces
   globe  starfield  matrix-rain  pulse-wave  torus-knot
   terrain-wave  aurora-ribbon  solar-eclipse  orbit-loader
 
-Diagrams — drawings with a job, laid out from data and animated to show the flow
+Diagrams — drawings with a job, complete in every frame; a moving highlight shows the flow
   flowchart      a request walking a decision flow — four runs, four outcomes
   architecture   a checkout request through clients → edge → services → data
   sequence       an order call across six services, message by message

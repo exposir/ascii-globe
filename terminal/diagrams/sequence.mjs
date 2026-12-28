@@ -1,15 +1,17 @@
-// Sequence — a checkout call across six services, message by message. Arrows draw in
-// as they are sent; replies come back dashed; the async emit is dashed the other way.
+// Sequence — a checkout call across six services, message by message. All nine
+// messages are on the diagram from the first frame: calls solid, replies and the async
+// event dashed. The message in flight is the only thing that lights up — its line, its
+// label, the two participants, and a pointer in the left margin.
 
 const SEQ_COL = {
   boxLine: "#514e46", boxText: "#b9b3a4",
   boxLineOn: "#f6c21c", boxTextOn: "#ffd955",
-  live: "#35332e",
-  lineDim: "#57534a", labelDim: "#8a8574",
+  live: "#3b3832",
+  lineDim: "#6b665a", labelDim: "#9d9787",
   lineOn: "#f6c21c", labelOn: "#ffd955",
-  reply: "#8f8a7c", labelReply: "#b9b3a4",
-  async: "#8f8a7c", labelAsync: "#b9b3a4",
-  legend: "#5e5a50",
+  reply: "#8f8a7c", labelReply: "#c2bcac",
+  async: "#8f8a7c", labelAsync: "#c2bcac",
+  legend: "#5e5a50", pointer: "#f6c21c",
 };
 
 const SEQ_P = ["client", "gateway", "orders", "inventory", "payments", "kafka"];
@@ -40,7 +42,8 @@ function seqLayout(cols, rows) {
   const n = SEQ_P.length;
   const step = Math.max(13, Math.min(16, Math.floor((cols - 12) / (n - 1))));
   const span = step * (n - 1);
-  const x0 = Math.max(7, Math.floor((cols - span) / 2));
+  // centre the whole block — participant boxes included — so the last box fits at minCols
+  const x0 = Math.max(6, Math.floor((cols - span - 12) / 2) + 6);
   const top = rows >= 24 ? 1 : 0;
   const lx = SEQ_P.map((_, i) => x0 + i * step);
   const yMsg = (i) => top + 4 + i * 2;
@@ -51,7 +54,7 @@ function seqLayout(cols, rows) {
 export default {
   slug: "sequence",
   name: "Order sequence",
-  description: "A checkout call across six services, message by message: the request arrows draw in, replies come back dashed, and the async event leaves the end of the row. Lifelines and crossings stay aligned as it runs.",
+  description: "An order across six services, all nine messages on screen at once: calls solid, replies dashed, the async event leaving at the end. The message in flight is lit in amber, with its two participants.",
   minCols: 88, minRows: 24,
   duration: SEQ_TOTAL, posterT: SEQ_TOTAL - 1.0,
 
@@ -59,42 +62,50 @@ export default {
     c.clear();
     const L = seqLayout(c.cols, c.rows);
     const st = seqState(t);
-    const cur = SEQ_M[st.i];
+    const active = st.done ? SEQ_M.length - 1 : st.i;
+    const cur = SEQ_M[active];
     const bw = 13, bh = 3;
 
     // lifelines
     for (const x of L.lx) c.vline(x, L.top + bh, L.yEnd - (L.top + bh), SEQ_COL.live);
 
-    // messages: completed ones stay, the current one is being drawn
-    const lastDrawn = st.done ? SEQ_M.length - 1 : st.i;
-    for (let i = 0; i <= lastDrawn; i++) {
-      const m = SEQ_M[i];
-      const active = !st.done && i === st.i;
-      const frac = active ? Math.min(1, st.p / 0.5) : 1;
+    // every message, every frame
+    const msgCol = (m, on) => on ? SEQ_COL.lineOn : m.reply ? SEQ_COL.reply : m.async ? SEQ_COL.async : SEQ_COL.lineDim;
+    for (let i = 0; i < SEQ_M.length; i++) {
+      const m = SEQ_M[i], on = i === active;
       const sx = L.lx[m.from], tx = L.lx[m.to], y = L.yMsg(i);
-      const dir = tx > sx ? 1 : -1, span = Math.abs(tx - sx);
-      const col = active ? SEQ_COL.lineOn
-        : m.reply ? SEQ_COL.reply : m.async ? SEQ_COL.async : SEQ_COL.lineDim;
-      const filled = Math.floor(span * frac);
-      if (filled >= 1) {
-        c.put(sx, y, dir > 0 ? "├" : "┤", col);
-        for (let k = 1; k <= filled; k++) {
-          const x = sx + dir * k;
-          if (k === span || k === filled) { c.put(x, y, dir > 0 ? "▶" : "◀", col); break; }
-          c.put(x, y, L.lx.includes(x) ? "┼" : m.reply || m.async ? "╌" : "─", col);
-        }
-      }
-      // label, set into the line once the arrow has landed
-      if (frac >= 1) {
-        const lx0 = Math.min(sx, tx);
-        const labCol = active ? SEQ_COL.labelOn
-          : m.reply ? SEQ_COL.labelReply : m.async ? SEQ_COL.labelAsync : SEQ_COL.labelDim;
-        c.text(lx0 + 2, y, ` ${m.label} `, labCol);
+      const dir = tx > sx ? 1 : -1, span = Math.abs(tx - sx), col = msgCol(m, on);
+      c.put(sx, y, dir > 0 ? "├" : "┤", col);
+      for (let k = 1; k <= span; k++) {
+        const x = sx + dir * k;
+        if (k === span) { c.put(x, y, dir > 0 ? "▶" : "◀", col); break; }
+        c.put(x, y, L.lx.includes(x) ? "┼" : m.reply || m.async ? "╌" : "─", col);
       }
     }
+    // labels on top of the lines, then the junctions back on top of the labels — a label
+    // that reaches the far lifeline ends in a space, so it never eats a glyph
+    for (let i = 0; i < SEQ_M.length; i++) {
+      const m = SEQ_M[i], on = i === active;
+      const sx = L.lx[m.from], tx = L.lx[m.to], y = L.yMsg(i);
+      const labCol = on ? SEQ_COL.labelOn : m.reply ? SEQ_COL.labelReply : m.async ? SEQ_COL.labelAsync : SEQ_COL.labelDim;
+      const s0 = Math.min(sx, tx), e0 = Math.max(sx, tx), w = m.label.length + 2;
+      // a tight span: nudge the label one cell left rather than sit on the arrowhead or a crossing
+      const end = s0 + 2 + w - 1;
+      const lx = end === e0 || (end < e0 && L.lx.includes(end)) ? s0 + 1 : s0 + 2;
+      c.text(lx, y, ` ${m.label} `, labCol);
+    }
+    for (let i = 0; i < SEQ_M.length; i++) {
+      const m = SEQ_M[i], on = i === active;
+      const sx = L.lx[m.from], tx = L.lx[m.to], y = L.yMsg(i);
+      const dir = tx > sx ? 1 : -1, col = msgCol(m, on);
+      c.put(sx, y, dir > 0 ? "├" : "┤", col);
+      for (let x = Math.min(sx, tx) + 1; x < Math.max(sx, tx); x++) if (L.lx.includes(x)) c.put(x, y, "┼", col);
+      c.put(tx, y, dir > 0 ? "▶" : "◀", col);
+    }
+    if (!st.done) c.put(0, L.yMsg(active), "▶", SEQ_COL.pointer);
 
     // participant boxes on top of the lifelines
-    const hot = st.done ? [] : [cur.from, cur.to];
+    const hot = [cur.from, cur.to];
     for (let i = 0; i < SEQ_P.length; i++) {
       const x = L.lx[i] - (bw - 1) / 2 | 0, on = hot.includes(i);
       c.box(x, L.top, bw, bh, { col: on ? SEQ_COL.boxLineOn : SEQ_COL.boxLine });
