@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>ascii-globe — playground</title>
-<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus four work diagrams — flowchart, architecture, sequence, trace — with looks, props and the CLI command that reproduces every frame.">
+<meta name="description" content="The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus five work diagrams — flowchart, architecture, sequence, trace, cards — with looks, props and the CLI command that reproduces every frame.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://asciiui.site" crossorigin>
 <style>
@@ -310,8 +310,8 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
 
 <header class="hero wrap">
   <p class="eyebrow" data-t="hero.eyebrow">terminal/stage.mjs — running live</p>
-  <h1 data-t="hero.h1">Nine animations, four diagrams, one terminal stage.</h1>
-  <p class="lede" data-t="hero.lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for four work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
+  <h1 data-t="hero.h1">Nine animations, five diagrams, one terminal stage.</h1>
+  <p class="lede" data-t="hero.lede">Everything below is drawn by the renderers the <code>ascii-globe</code> CLI runs. <code>terminal/stage.mjs</code> turns a field of luminance into glyphs for the nine AsciiUI pieces; a character canvas places boxes, arrows and labels by hand for five work diagrams. Switch the piece, change the look, drag a prop — the CLI command that reproduces the frame in a real terminal updates as you go.</p>
   <div class="hero__links">
     <a class="btn btn--accent" href="#playground" data-t="hero.btn1">Play with the terminal</a>
     <a class="btn" href="#diagrams" data-t="hero.btn2">Diagrams that do a job</a>
@@ -393,7 +393,7 @@ kbd { font-size: 9.5px; color: var(--dim); border: 1px solid var(--line-2); bord
   <div class="wrap">
     <div class="sec-head">
       <h2 data-t="diag.h2">Diagrams that do a job</h2>
-      <p data-t="diag.p">Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell. Each of the four is laid out from its own data and complete in every frame — the whole chart reads at a glance, and a moving highlight only shows where the flow is right now. These are the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
+      <p data-t="diag.p">Same 24-bit terminal output, a different renderer: a character canvas that places boxes, lines, labels and arrows cell by cell — enough for a node to be a whole card (header, gauges, a handler chain inside the card, a pod table). Each of the five is laid out from its own data and complete in every frame — the whole chart reads at a glance, and a moving highlight only shows where the flow is right now. These are the drawings a runbook, a design doc or an incident review actually reaches for. No look flags here; a diagram picks its own colours.</p>
     </div>
 
     <div class="pgrid">
@@ -643,7 +643,7 @@ npx -y github:exposir/ascii-globe play aurora-ribbon --palette ice --style detai
 npx -y github:exposir/ascii-globe list               <span class="cmt" data-t="cli.sh.4"># catalogue: defaults and mouse hints</span>
 npx -y github:exposir/ascii-globe diagram flowchart  <span class="cmt" data-t="cli.sh.6"># a work diagram, live</span>
 npx -y github:exposir/ascii-globe diagram trace --cols 100 --t 6
-npx -y github:exposir/ascii-globe diagrams           <span class="cmt"># flowchart · architecture · sequence · trace</span>
+npx -y github:exposir/ascii-globe diagrams           <span class="cmt"># flowchart · architecture · sequence · trace · cards</span>
 npm i -g github:exposir/ascii-globe                  <span class="cmt" data-t="cli.sh.9"># or put ascii-globe on your PATH</span></code>
 </pre>
     </div>
@@ -721,8 +721,8 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // text, a few attributes, and re-renders the parts JS writes itself.
 let LANG = "en";
 const tr = (en, zh) => (LANG === "zh" ? zh : en);
-const META_EN = 'The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus four work diagrams — flowchart, architecture, sequence, trace — with looks, props and the CLI command that reproduces every frame.';
-const META_ZH = 'ascii-globe 的终端 stage 在浏览器里实时运行：九个 AsciiUI piece 加四张工作图——流程图、架构图、时序图、链路 trace——外观、参数以及复现每一帧的 CLI 命令都在页面上。';
+const META_EN = 'The terminal stage behind ascii-globe, running live in the browser: nine AsciiUI pieces plus five work diagrams — flowchart, architecture, sequence, trace, cards — with looks, props and the CLI command that reproduces every frame.';
+const META_ZH = 'ascii-globe 的终端 stage 在浏览器里实时运行：九个 AsciiUI piece 加五张工作图——流程图、架构图、时序图、链路 trace、服务卡片——外观、参数以及复现每一帧的 CLI 命令都在页面上。';
 const TITLE_ZH = "ascii-globe — 试玩页";
 const ZH = {
   "brand.sub": "试玩页",
@@ -734,10 +734,10 @@ const ZH = {
   "nav.web": "网页",
 
   "hero.eyebrow": "terminal/stage.mjs — 浏览器里实时渲染",
-  "hero.h1": "九段动画，四张工作图，一个终端 stage。",
-  "hero.lede": "下面每一帧都是 <code>ascii-globe</code> CLI 用的那套渲染器现画的。<code>terminal/stage.mjs</code> 把一片亮度场变成字形，驱动九个 AsciiUI piece；另一套字符画布逐格摆放框、箭头和标签，画四张工作图。换 piece、改外观、拖参数——下面那条能在真终端里复现这一帧的 CLI 命令会跟着变。",
+  "hero.h1": "九段动画，五张工作图，一个终端 stage。",
+  "hero.lede": "下面每一帧都是 <code>ascii-globe</code> CLI 用的那套渲染器现画的。<code>terminal/stage.mjs</code> 把一片亮度场变成字形，驱动九个 AsciiUI piece；另一套字符画布逐格摆放框、箭头和标签，画五张工作图。换 piece、改外观、拖参数——下面那条能在真终端里复现这一帧的 CLI 命令会跟着变。",
   "hero.btn1": "玩一下终端",
-  "hero.btn2": "看四张工作图",
+  "hero.btn2": "看五张工作图",
   "hero.btn3": "GitHub 源码",
 
   "screen.aria": "实时终端预览。按 n 或 p 换 piece，space 暂停，也可以用旁边的控件。",
@@ -768,7 +768,7 @@ const ZH = {
   "pb.tip": "点一下终端让它获得焦点：<kbd>n</kbd> / <kbd>p</kbd> 换 piece，<kbd>space</kbd> 暂停；鼠标移进去或按住拖动，可以驱动当前 piece。<em>重播</em> 把这个 piece 的时钟拨回起点，<em>复制 ANSI 帧</em> 把当前一帧以 24 位 ANSI 文本放进剪贴板。",
 
   "diag.h2": "干活用的图",
-  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头。四张图都按各自的数据排版，每一帧都是完整的——整张图一眼看得全，动的只有一层高亮，标出流此刻走到哪一步。都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
+  "diag.p": "还是 24 位终端输出，换了一套渲染器：字符画布逐格摆放框、线、标签和箭头——一个节点可以是一整张卡片（标题栏、水位条、画在卡片里的 handler 链、pod 表）。五张图都按各自的数据排版，每一帧都是完整的——整张图一眼看得全，动的只有一层高亮，标出流此刻走到哪一步。都是 runbook、设计文档或故障复盘里真会画的那几张图。这里没有外观开关，配色由每张图自带。",
   "dscreen.aria": "实时终端图。按 n 或 p 换图，space 暂停，也可以在旁边的列表里选。",
   "dlist.aria": "工作图",
 
@@ -867,6 +867,9 @@ const ZH = {
   "diag.trace.name": "请求链路图",
   "diag.trace.desc": "一次 128 ms 的请求画成分布式 trace 瀑布：十个 span 按调用深度缩进，每一根条都按时长画满。播放头扫过去时，它正经过的 span 会变亮；关键路径——gateway → orders → payments——用琥珀色标出。",
   "diag.trace.blurb": "一次慢请求画成瀑布图。所有条一次画满，播放头扫到哪条哪条变亮；关键路径是琥珀色。",
+  "diag.cards.name": "服务卡片图",
+  "diag.cards.desc": "orders-api 画成一整张完整节点卡片——标题栏与健康状态、两条水位条、画在卡片里的四步 handler 链、pod 表、owner 行——右边是它的四个依赖，同样用卡片呈现。正在走的那一步会点亮自己的小框、箭头、连线和它调用的依赖卡片；整张图从第一帧起就是完整的。",
+  "diag.cards.blurb": "一个服务就是一整张节点卡片：标题栏、水位条、嵌在卡片里的四步 handler 链、pod 表；右边四个依赖各一张小卡片。走到哪一步，哪个框、箭头和卡片亮起。",
 };
 
 const HINTS = {
@@ -1600,6 +1603,7 @@ const D_BLURB = {
   architecture: "A checkout call across clients, edge, services and data. Every hop is drawn at once; the one in flight lights up, and each tier shows its total.",
   sequence: "An order across six services. All nine messages stay on screen; the one in flight is amber.",
   trace: "A slow request as a waterfall. Every bar is drawn; the playhead sweeping it brightens what it passes.",
+  cards: "One service as a full node card — header, gauges, a nested handler chain, a pod table — beside its four dependencies. The step in flight lights its box, its arrow and the card it calls.",
 };
 
 let diag = DIAGRAMS[0];

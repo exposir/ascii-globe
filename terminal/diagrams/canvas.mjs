@@ -42,7 +42,9 @@ export function createCanvas(cols, rows) {
     hline(x, y, len, col, ch = "─") { for (let k = 0; k < len; k++) api.put(x + k, y, ch, col); return api; },
     vline(x, y, len, col, ch = "│") { for (let k = 0; k < len; k++) api.put(x, y + k, ch, col); return api; },
     fill(x, y, w, h, ch, col) { for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) api.put(x + k, y + j, ch, col); return api; },
-    // box: border + optional title set into the top edge ( "─ title ─" )
+    // box: border + optional title set into the top edge ( "─ title ─" ),
+    // and an optional right-aligned title on the same edge ( "● healthy" ) — the two
+    // only draw when a dash of border stays visible between them.
     box(x, y, w, h, o = {}) {
       const S = {
         round:  ["╭", "╮", "╰", "╯", "─", "│"],
@@ -50,7 +52,7 @@ export function createCanvas(cols, rows) {
         double: ["╔", "╗", "╚", "╝", "═", "║"],
         heavy:  ["┏", "┓", "┗", "┛", "━", "┃"],
       }[o.style || "round"] || ["╭", "╮", "╰", "╯", "─", "│"];
-      const col = o.col || "#888888", tc = o.titleCol || col;
+      const col = o.col || "#888888", tc = o.titleCol || col, rc = o.titleRightCol || tc;
       if (w < 2 || h < 2) return api;
       api.put(x, y, S[0], col); api.put(x + w - 1, y, S[1], col);
       api.put(x, y + h - 1, S[2], col); api.put(x + w - 1, y + h - 1, S[3], col);
@@ -59,6 +61,11 @@ export function createCanvas(cols, rows) {
       api.vline(x, y + 1, h - 2, col, S[5]);
       api.vline(x + w - 1, y + 1, h - 2, col, S[5]);
       if (o.title && o.title.length + 6 <= w) api.text(x + 2, y, ` ${o.title} `, tc);
+      if (o.titleRight) {
+        const s = ` ${o.titleRight} `, tx = x + w - 1 - s.length;
+        const leftEnd = o.title ? x + 2 + o.title.length + 2 : x + 1;
+        if (tx >= leftEnd + 1) api.text(tx, y, s, rc);
+      }
       return api;
     },
   };

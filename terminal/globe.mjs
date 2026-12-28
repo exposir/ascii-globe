@@ -41,7 +41,7 @@ const HELP = `ascii-globe ${VERSION} — AsciiUI animations in the terminal
 Usage
   ascii-globe [play] [piece] [options]      interactive (piece defaults to globe)
   ascii-globe frame [piece] [options]       print one ANSI frame and exit
-  ascii-globe diagram [name] [options]      interactive work diagram (flowchart | architecture | sequence | trace)
+  ascii-globe diagram [name] [options]      interactive work diagram (flowchart | architecture | sequence | trace | cards)
   ascii-globe diagrams                      list the diagrams
   ascii-globe list                          list the pieces
   ascii-globe web [dir]                     copy the web hero (index.html + favicon.svg) into dir (default .)
@@ -58,6 +58,7 @@ Diagrams — drawings with a job, complete in every frame; a moving highlight sh
   architecture   a checkout request through clients → edge → services → data
   sequence       an order call across six services, message by message
   trace          a 128 ms request as a distributed trace waterfall
+  cards          one service as a full node card, with its four dependencies
   diagram options: --cols --rows --t <sec> --still --frame  (same meaning as for pieces)
 
 Look

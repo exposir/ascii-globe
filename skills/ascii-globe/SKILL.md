@@ -1,6 +1,6 @@
 ---
 name: ascii-globe
-description: "ASCII 字符画动画 + 工作图（AsciiUI 的 9 个官方 animation 移植 + 网页 script 标签 + 终端 diagram）：网页端用 <script src=\"https://asciiui.site/v1/asciiui.js\"> + <ascii-piece name=\"…\"> 嵌一段（零构建）；终端里用 ascii-globe CLI——通用 stage（classic/detailed/blocks/braille/sparse 字符风格、palette、preset、24 位真彩 ANSI）+ 9 个 piece（globe、starfield、matrix-rain、pulse-wave、torus-knot、terrain-wave、aurora-ribbon、solar-eclipse、orbit-loader），可鼠标交互或 frame 出单帧；还有 4 张动态工作图 `ascii-globe diagram <name>`（flowchart 请求流程图、architecture 分层架构图、sequence 服务时序图、trace 链路 trace 瀑布图），用字符 canvas 画框、线、箭头、标签并动态演示流向。用户要字符画地球/星空/矩阵雨/音频波/环面结/地形/极光/日食/加载环，要在终端里画 ASCII 流程图/架构图/时序图/链路图，要在终端里跑字符动画、换看起来相同的网页 hero，或提到 ascii-globe / asciiui 时使用。"
+description: "ASCII 字符画动画 + 工作图（AsciiUI 的 9 个官方 animation 移植 + 网页 script 标签 + 终端 diagram）：网页端用 <script src=\"https://asciiui.site/v1/asciiui.js\"> + <ascii-piece name=\"…\"> 嵌一段（零构建）；终端里用 ascii-globe CLI——通用 stage（classic/detailed/blocks/braille/sparse 字符风格、palette、preset、24 位真彩 ANSI）+ 9 个 piece（globe、starfield、matrix-rain、pulse-wave、torus-knot、terrain-wave、aurora-ribbon、solar-eclipse、orbit-loader），可鼠标交互或 frame 出单帧；还有 5 张动态工作图 `ascii-globe diagram <name>`（flowchart 请求流程图、architecture 分层架构图、sequence 服务时序图、trace 链路 trace 瀑布图、cards 服务卡片图——节点可以是一整张卡片，卡片里再嵌 handler 链、pod 表），用字符 canvas 画框、线、箭头、标签并动态演示流向。用户要字符画地球/星空/矩阵雨/音频波/环面结/地形/极光/日食/加载环，要在终端里画 ASCII 流程图/架构图/时序图/链路图，要在终端里跑字符动画、换看起来相同的网页 hero，或提到 ascii-globe / asciiui 时使用。"
 ---
 
 # ascii-globe
@@ -19,7 +19,7 @@ AsciiUI 的动画，两条落地路线：
 | --- | --- |
 | 网页 hero / 背景动画 | A. 网页 |
 | 终端里跑、出单帧、管道 / 截图、换字符风格 / 配色 / preset | B. 终端 |
-| 画一张有工作含义的 ASCII 图：请求流程 / 分层架构 / 服务时序 / 链路 trace，并动态演示 | C. 工作图（`ascii-globe diagram`） |
+| 画一张有工作含义的 ASCII 图：请求流程 / 分层架构 / 服务时序 / 链路 trace / 复杂节点服务卡片，并动态演示 | C. 工作图（`ascii-globe diagram`） |
 | 先看一眼 / 试参数 | https://exposir.github.io/ascii-globe/demo.html（浏览器里实时跑终端 stage：切 piece、外观、参数，并给出等价 CLI 命令）；网页 hero 效果看 https://exposir.github.io/ascii-globe/ |
 
 ## A. 网页 — script 标签（零依赖）
@@ -139,7 +139,7 @@ npx -y github:exposir/ascii-globe frame pulse-wave --cols 100 # 单帧 ANSI → 
 不走 stage 的亮度→字符那一套，而是字符 **canvas**：按数据把框、线、箭头、标签逐格摆好，每一帧都是完整的图——随便截一帧都能看懂整张图在画什么；动效只是叠在上面的一层高亮（当前走到的框和边、移动的 token、扫过的 playhead）。配色由每张图自己定死（`--preset / --style / --palette / --colour` 对 diagram 不生效；`--cols --rows --t --still --frame` 照常）。
 
 ```sh
-npx -y github:exposir/ascii-globe diagrams                    # 列 4 张图（slug / 最小画布 / 循环时长 / 一句话）
+npx -y github:exposir/ascii-globe diagrams                    # 列 5 张图（slug / 最小画布 / 循环时长 / 一句话）
 npx -y github:exposir/ascii-globe diagram flowchart           # 交互：n / p 切换，space 暂停，q 退出（缺省 flowchart）
 npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 3.9   # 单帧 ANSI → stdout
 ```
@@ -150,12 +150,13 @@ npx -y github:exposir/ascii-globe diagram trace --cols 100 --rows 28 --t 3.9   #
 | `architecture` | 94×27 | 9.4 s | 四层（clients / edge / services / data）里一次 checkout：组件、层内箭头、跨层箭头（services↔data 双向）一开始就画全；层标题写总耗时（clients 1 / edge 8 / services 92 / data 27，合计 128 ms），图底写最慢一步 payments 46 ms；当前 hop 的框和箭头亮起、token 沿它走 | `hop 7/10 · services/inventory · reserve sku_104 · 18 ms · total 55 ms` |
 | `sequence` | 88×24 | 10.9 s | 6 个参与者（client、gateway、orders、inventory、payments、kafka）的 9 条消息：调用实线 `─▶`、回复虚线 `╌◀`、异步 `╌▶`，交叉处 `┼`。9 条消息始终都在图上；当前消息整行琥珀色 + 左侧 `▶` 指针 + 两端名盒高亮 | `message 7/9 · orders → kafka · emit created · async` |
 | `trace` | 82×20 | 7.7 s | 128 ms 请求的分布式 trace 瀑布：10 个 span 按调用深度缩进、按 service 着色、条宽按时长；所有条一次画满，playhead 扫过时它正经过的 span 变亮（名字、条、耗时 + 左侧 `▶`），critical path（gateway → orders → payments，46 ms）用琥珀色 `█` | `t 47 ms · payments charge · 46 ms · critical` |
+| `cards` | 96×28 | 9.6 s | 复杂节点：`orders-api` 是一整张节点卡片——标题栏带健康状态、cpu/mem 水位条、画在卡片里的四步 handler 链（verify → reserve → charge → emit，每步一个小框）、pod 表、owner 与 runbook 行；右边四张依赖卡片（redis、postgres、payments、kafka）和一张 recent events 卡片用连线接着。当前步高亮自己的小框、箭头、连线和它调用的依赖卡，token 顺箭头滑动；整张图每帧都在 | `step 3/4 · charge 42.00 · payments · 96 ms` → `request done · 142 ms · 4 steps · 4 dependencies` |
 
-- 终端小于 `min` 画布时不出压扁的图，而是在画布中间显示 `Request architecture needs 94 × 27 cells — the canvas is …`；`--cols 100 --rows 28` 是 4 张图都放得下的常用尺寸
-- `ascii-globe diagrams` 里每张图的 `duration` 是循环时长、`posterT` 是静帧/`--t` 缺省用的时刻（flowchart 4.9 / architecture 8.4 / sequence 9.95 / trace 3.9）
+- 终端小于 `min` 画布时不出压扁的图，而是在画布中间显示 `Request architecture needs 94 × 27 cells — the canvas is …`；`--cols 100 --rows 28` 是 5 张图都放得下的常用尺寸
+- `ascii-globe diagrams` 里每张图的 `duration` 是循环时长、`posterT` 是静帧/`--t` 缺省用的时刻（flowchart 4.9 / architecture 8.4 / sequence 9.95 / trace 3.9 / cards 4.35）
 - 画法约定：`draw(c, t)` 每一帧都把整张图画全，不要「从头长出来」；动效只做高亮/指针/移动，这样任意 `--t` 的单帧、静帧和网页暂停时的画面都是完整可读的
 - 网页同款：https://exposir.github.io/ascii-globe/demo.html#diagrams 的 Diagrams 区逐帧跑的就是同一个 `draw`，那里的 *copy ANSI frame* 与 `diagram <slug> --cols 100 --rows 28 --t <posterT>` 字节一致；窄屏时图框横向滚动而不是缩字
-- 内嵌在别的页面用：`demo.html` 构建时会把 `terminal/diagrams/canvas.mjs` 与 4 个 diagram 内联（`createCanvas`、`DIAGRAMS`、`DIAGRAM_MAP` 在页面脚本作用域里）
+- 内嵌在别的页面用：`demo.html` 构建时会把 `terminal/diagrams/canvas.mjs` 与 5 个 diagram 内联（`createCanvas`、`DIAGRAMS`、`DIAGRAM_MAP` 在页面脚本作用域里）
 
 ### 自己加一张图
 
@@ -170,7 +171,7 @@ export default {
 };
 ```
 
-canvas API：`createCanvas(cols, rows)` → `c.cols` `c.rows` `c.clear()` `c.put(x, y, ch, colour)` `c.text(x, y, "label", colour)`（返回结束列）`c.hline(x, y, len, colour, ch?)` `c.vline(x, y, len, colour, ch?)` `c.fill(x, y, w, h, ch, colour)` `c.box(x, y, w, h, { col, title, titleCol, style: "round" | "single" | "double" | "heavy" })`；颜色 `#rrggbb`。`c.st` 与 stage 的 `{ cols, rows, ch, lit, cr, cg, cb }` 同形，所以 diff 输出 / `plainFrame()` / `--frame` 都复用。字符需在 JetBrains Mono / DejaVu Sans Mono 里存在：`─ │ ╭ ╮ ╰ ╯ ├ ┤ ┬ ┴ ┼ ▶ ◀ ▲ ▼ ● ╌ █ ▊ ▏ ┊ · →`。
+canvas API：`createCanvas(cols, rows)` → `c.cols` `c.rows` `c.clear()` `c.put(x, y, ch, colour)` `c.text(x, y, "label", colour)`（返回结束列）`c.hline(x, y, len, colour, ch?)` `c.vline(x, y, len, colour, ch?)` `c.fill(x, y, w, h, ch, colour)` `c.box(x, y, w, h, { col, title, titleCol, titleRight, titleRightCol, style: "round" | "single" | "double" | "heavy" })`（`titleRight` 在顶边右对齐放一个标签，例如 `● healthy`）；颜色 `#rrggbb`。`c.st` 与 stage 的 `{ cols, rows, ch, lit, cr, cg, cb }` 同形，所以 diff 输出 / `plainFrame()` / `--frame` 都复用。字符需在 JetBrains Mono / DejaVu Sans Mono 里存在：`─ │ ╭ ╮ ╰ ╯ ├ ┤ ┬ ┴ ┼ ▶ ◀ ▲ ▼ ● ╌ █ ▊ ▏ ┊ · →`。
 
 ## CLI 子命令
 
@@ -178,8 +179,8 @@ canvas API：`createCanvas(cols, rows)` → `c.cols` `c.rows` `c.clear()` `c.put
 ascii-globe [play] [piece] [options]   # 交互（默认；piece 缺省 globe；`ascii-globe starfield` 等同 play starfield）
 ascii-globe frame [piece] [options]    # 单帧 ANSI 到 stdout
 ascii-globe list                       # 目录：9 个 piece + 默认 preset / style / 鼠标 / 一句话
-ascii-globe diagram [name] [options]   # 交互工作图：flowchart | architecture | sequence | trace（缺省 flowchart）
-ascii-globe diagrams                   # 列 4 张工作图（最小画布 / 循环时长 / 一句话）
+ascii-globe diagram [name] [options]   # 交互工作图：flowchart | architecture | sequence | trace | cards（缺省 flowchart）
+ascii-globe diagrams                   # 列 5 张工作图（最小画布 / 循环时长 / 一句话）
 ascii-globe web [dir]                  # 拷贝网页 hero：index.html + favicon.svg 到 dir（默认 .；已存在则跳过）
 ascii-globe skill                      # 打印本 skill 的路径
 ascii-globe skill install [dir]        # 把本 skill 拷进 dir（默认 ~/.claude/skills）
@@ -189,5 +190,5 @@ ascii-globe --version / --help
 ## 验收
 
 - 终端：`ascii-globe list` 列 9 行；`ascii-globe frame torus-knot --cols 80 | head -3` 能看到 `\x1b[38;2;`，去掉 ANSI 后每行正好 80 个可见字符；`ascii-globe frame globe --preset amber --style blocks --palette ice` 能看出风格和配色都变了。
-- 工作图：`ascii-globe diagrams` 列 4 行；`ascii-globe diagram flowchart --cols 100 --rows 28 --t 4.9 --frame | head -5` 第一行是标题 `POST /v1/orders — one request, four outcomes` 和圆角框；`ascii-globe diagram architecture --cols 70 --rows 20 --frame` 打印 `needs 94 × 27 cells` 提示而不是坏图。
+- 工作图：`ascii-globe diagrams` 列 5 行；`ascii-globe diagram flowchart --cols 100 --rows 28 --t 4.9 --frame | head -5` 第一行是标题 `POST /v1/orders — one request, four outcomes` 和圆角框；`ascii-globe diagram architecture --cols 70 --rows 20 --frame` 打印 `needs 94 × 27 cells` 提示而不是坏图。
 - 网页：浏览器打开后 `document.querySelector('ascii-piece').shadowRoot.querySelector('canvas')` 存在、尺寸接近 16:9，控制台没有报错；右下角有 Pause 按钮。
