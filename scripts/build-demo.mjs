@@ -72,7 +72,22 @@ const engine = [
 const template = read("scripts/demo/template.html");
 if (!template.includes("/*__ENGINE__*/")) throw new Error("scripts/demo/template.html: /*__ENGINE__*/ marker missing");
 
-const html = template.replace("/*__ENGINE__*/", () => engine);
+let html = template.replace("/*__ENGINE__*/", () => engine);
+
+// ── screenshots: inline docs/* as data URIs so the page stays one file ───────
+// A relative src="docs/…" only works where the repo's docs/ folder sits beside the page
+// (GitHub Pages, a local checkout). Inlining makes demo.html render the same wherever
+// the single file is dropped — a static host root, a sub-path, a chat attachment.
+const mime = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" };
+let inlined = 0;
+html = html.replace(/(<img\b[^>]*?\bsrc=")docs\/([\w.-]+)(")/g, (m, pre, file, post) => {
+  const ext = file.split(".").pop().toLowerCase();
+  if (!mime[ext]) throw new Error(`scripts/demo/template.html: cannot inline docs/${file}`);
+  inlined++;
+  return `${pre}data:${mime[ext]};base64,${readFileSync(join(root, "docs", file)).toString("base64")}${post}`;
+});
+const leftover = html.match(/\bsrc="docs\/[^"]*"/);
+if (leftover) throw new Error(`scripts/demo/template.html: image not inlined: ${leftover[0]}`);
 
 // ── check the composed script parses before writing ──────────────────────────
 const script = html.match(/<script type="module">([\s\S]*?)<\/script>/);
@@ -87,4 +102,4 @@ try {
 }
 
 writeFileSync(join(root, "demo.html"), html);
-console.log(`demo.html ← stage.mjs + ${files.length} pieces + ${diagFiles.length} diagrams (${(Buffer.byteLength(html) / 1024).toFixed(1)} kB)`);
+console.log(`demo.html ← stage.mjs + ${files.length} pieces + ${diagFiles.length} diagrams + ${inlined} inlined screenshots (${(Buffer.byteLength(html) / 1024).toFixed(1)} kB)`);

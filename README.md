@@ -16,7 +16,7 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 | **Diagrams** | `terminal/diagrams/` | five work diagrams on a character canvas — boxes, arrows and labels placed cell by cell, up to a full service card as one node |
 | **CLI** | `ascii-globe` | `play`, `frame`, `list`, `diagram`, `diagrams`, `web`, `skill`; runs straight from GitHub with `npx` |
 | **Skill** | `skills/ascii-globe/SKILL.md` | a coding-agent skill: routes, snippets, props, checks |
-| **Playground** | `demo.html` | single-file page that runs the stage, the nine pieces and the five diagrams live in the browser; built by `npm run demo` |
+| **Playground** | `demo.html` | single-file page that runs the stage, the nine pieces and the five diagrams live in the browser, screenshots included; built by `npm run demo` |
 
 ## Playground
 
@@ -33,7 +33,7 @@ AsciiUI in the terminal: a tiny headless **stage** that turns a `field(ctx, prop
 
 <p><img src="docs/preview-zh.png" width="760" alt="the playground in Chinese: 九段动画，五张工作图，一个终端 stage"></p>
 
-`node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs`, `terminal/diagrams/*.mjs` and `scripts/demo/template.html` — edit those, not the built file.
+`node scripts/build-demo.mjs` (or `npm run demo`) rebuilds `demo.html` from `terminal/stage.mjs`, `terminal/pieces/*.mjs`, `terminal/diagrams/*.mjs` and `scripts/demo/template.html`, and inlines the screenshots it shows (`docs/*.png`) as data URIs — so the one file still renders every picture when it is copied somewhere without a `docs/` folder beside it. Edit those, not the built file.
 
 ## Diagrams
 
